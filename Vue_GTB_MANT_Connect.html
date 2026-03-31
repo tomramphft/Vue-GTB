@@ -1,0 +1,2914 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GTB — MANT Connect Engineering | ESME Sudria 2026</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+:root {
+  --bg: #070B14;
+  --surface: #0D1526;
+  --surface2: #111d35;
+  --border: rgba(99,179,237,0.12);
+  --border-bright: rgba(99,179,237,0.3);
+  --cyan: #00D4FF;
+  --violet: #7C3AED;
+  --green: #10B981;
+  --amber: #F59E0B;
+  --red: #EF4444;
+  --text: #E2E8F0;
+  --text2: #64748B;
+  --text3: #94A3B8;
+  --font: 'Space Grotesk', sans-serif;
+  --mono: 'JetBrains Mono', monospace;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font);
+  overflow-x: hidden;
+  min-height: 100vh;
+}
+
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0,212,255,0.015) 2px, rgba(0,212,255,0.015) 4px);
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* ══════════════════════════════════════
+   NAVBAR
+══════════════════════════════════════ */
+.navbar {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  height: 60px;
+  background: linear-gradient(135deg, #070B14, #0D1526, #070B14);
+  background-size: 400%;
+  animation: gradientShift 8s ease infinite;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 24px;
+  z-index: 1000;
+  backdrop-filter: blur(20px);
+}
+
+@keyframes gradientShift {
+  0%,100% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+}
+
+.nav-left { display: flex; align-items: center; gap: 12px; }
+.nav-logo {
+  display: flex; align-items: center; gap: 10px;
+  font-weight: 700; font-size: 15px; color: var(--cyan);
+  letter-spacing: 0.05em;
+}
+.nav-logo svg { filter: drop-shadow(0 0 6px var(--cyan)); }
+.badge-live {
+  background: var(--red);
+  color: #fff;
+  font-size: 10px;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 3px;
+  letter-spacing: 0.1em;
+  animation: livePulse 1.2s ease infinite;
+}
+@keyframes livePulse {
+  0%,100% { opacity: 1; }
+  50% { opacity: 0.5; }
+}
+
+.nav-center {
+  display: flex; flex-direction: column; align-items: center; gap: 2px;
+}
+.nav-title { font-size: 13px; font-weight: 600; color: var(--text); letter-spacing: 0.08em; }
+.nav-status { display: flex; align-items: center; gap: 6px; font-size: 11px; color: var(--green); }
+.status-dot {
+  width: 7px; height: 7px;
+  border-radius: 50%;
+  background: var(--green);
+  box-shadow: 0 0 8px var(--green);
+  animation: statusPulse 2s ease infinite;
+}
+@keyframes statusPulse {
+  0%,100% { box-shadow: 0 0 4px var(--green); }
+  50% { box-shadow: 0 0 12px var(--green), 0 0 20px rgba(16,185,129,0.4); }
+}
+
+.nav-right { display: flex; align-items: center; gap: 16px; }
+#navClock {
+  font-family: var(--mono);
+  font-size: 13px;
+  color: var(--cyan);
+  letter-spacing: 0.05em;
+}
+.badge-esme {
+  background: rgba(124,58,237,0.2);
+  border: 1px solid rgba(124,58,237,0.4);
+  color: #a78bfa;
+  font-size: 10px;
+  font-weight: 600;
+  padding: 3px 8px;
+  border-radius: 4px;
+  letter-spacing: 0.08em;
+}
+
+/* Scroll alert banner */
+.alert-banner {
+  position: fixed;
+  top: 60px; left: 0; right: 0;
+  height: 32px;
+  background: linear-gradient(90deg, #92400e, #F59E0B, #92400e);
+  display: flex; align-items: center;
+  overflow: hidden;
+  z-index: 999;
+  display: none;
+}
+.alert-banner.active { display: flex; }
+.alert-scroll {
+  white-space: nowrap;
+  color: #000;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  animation: scrollBanner 20s linear infinite;
+}
+@keyframes scrollBanner {
+  from { transform: translateX(100vw); }
+  to { transform: translateX(-100%); }
+}
+
+/* ══════════════════════════════════════
+   TABS
+══════════════════════════════════════ */
+.tabs-bar {
+  position: fixed;
+  top: 60px; left: 0; right: 0;
+  height: 46px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  padding: 0 24px;
+  gap: 4px;
+  z-index: 998;
+  overflow-x: auto;
+}
+.tabs-bar::-webkit-scrollbar { display: none; }
+
+.tab-btn {
+  height: 34px;
+  padding: 0 16px;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  color: var(--text2);
+  font-family: var(--font);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.2s;
+  display: flex; align-items: center; gap: 7px;
+}
+.tab-btn:hover { color: var(--text3); background: rgba(255,255,255,0.04); }
+.tab-btn.active {
+  color: var(--cyan);
+  background: rgba(0,212,255,0.08);
+  border-color: rgba(0,212,255,0.2);
+  box-shadow: 0 0 12px rgba(0,212,255,0.1);
+}
+.tab-icon { font-size: 14px; }
+
+/* ══════════════════════════════════════
+   MAIN CONTENT
+══════════════════════════════════════ */
+.main {
+  margin-top: 106px;
+  padding: 24px;
+  position: relative;
+  z-index: 1;
+}
+
+.tab-content { display: none; }
+.tab-content.active { display: block; }
+
+/* ══════════════════════════════════════
+   CARDS
+══════════════════════════════════════ */
+.glass-card {
+  background: rgba(13,21,38,0.8);
+  backdrop-filter: blur(16px);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  transition: all 0.25s cubic-bezier(0.4,0,0.2,1);
+  position: relative;
+  overflow: hidden;
+}
+.glass-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--cyan), transparent);
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+.glass-card:hover::before { opacity: 1; }
+.glass-card:hover {
+  border-color: rgba(0,212,255,0.25);
+  box-shadow: 0 0 20px rgba(0,212,255,0.08), 0 0 40px rgba(0,212,255,0.03);
+  transform: translateY(-1px);
+}
+
+/* ══════════════════════════════════════
+   SECTION LABELS
+══════════════════════════════════════ */
+.section-label {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.15em;
+  color: var(--text2);
+  text-transform: uppercase;
+  margin-bottom: 14px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.section-label::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--border);
+}
+
+/* ══════════════════════════════════════
+   TAB 1 — DASHBOARD
+══════════════════════════════════════ */
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px;
+  margin-bottom: 24px;
+}
+@media(max-width:1200px) { .kpi-grid { grid-template-columns: repeat(4,1fr); } }
+@media(max-width:900px) { .kpi-grid { grid-template-columns: repeat(2,1fr); } }
+
+.kpi-card {
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.kpi-header { display: flex; align-items: flex-start; justify-content: space-between; }
+.kpi-icon {
+  width: 40px; height: 40px;
+  border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18px;
+  flex-shrink: 0;
+}
+.kpi-trend {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 20px;
+  letter-spacing: 0.05em;
+}
+.trend-up { background: rgba(16,185,129,0.15); color: var(--green); }
+.trend-warn { background: rgba(245,158,11,0.15); color: var(--amber); }
+.trend-stable { background: rgba(100,116,139,0.15); color: var(--text2); }
+
+.kpi-value {
+  font-size: 30px;
+  font-weight: 700;
+  line-height: 1;
+  font-family: var(--mono);
+  letter-spacing: -0.02em;
+}
+.kpi-label { font-size: 11px; color: var(--text2); letter-spacing: 0.08em; font-weight: 500; }
+
+.kpi-bar-track {
+  height: 3px;
+  background: rgba(255,255,255,0.06);
+  border-radius: 2px;
+  overflow: hidden;
+}
+.kpi-bar-fill {
+  height: 100%;
+  border-radius: 2px;
+  transition: width 1.5s cubic-bezier(0.4,0,0.2,1);
+}
+
+.sparkline-wrap { height: 28px; }
+.sparkline-canvas { width: 100% !important; height: 28px !important; }
+
+/* Charts row */
+.charts-row {
+  display: grid;
+  grid-template-columns: 60fr 38fr;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+@media(max-width:900px){ .charts-row{ grid-template-columns: 1fr; } }
+
+.chart-card { padding: 22px; }
+.chart-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text);
+  margin-bottom: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.chart-subtitle { font-size: 11px; color: var(--text2); font-weight: 400; }
+.chart-container { position: relative; }
+
+/* Alarm timeline */
+.alarm-row {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 16px;
+  overflow-x: auto;
+  padding-bottom: 8px;
+}
+.alarm-row::-webkit-scrollbar { height: 3px; }
+.alarm-row::-webkit-scrollbar-thumb { background: var(--border-bright); border-radius: 2px; }
+
+.alarm-item {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  background: var(--surface2);
+  border-radius: 8px;
+  border-left: 3px solid var(--text2);
+  min-width: 280px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.alarm-item:hover { background: rgba(255,255,255,0.04); }
+.alarm-item.critical { border-left-color: var(--red); }
+.alarm-item.warning { border-left-color: var(--amber); }
+.alarm-item.info { border-left-color: var(--cyan); }
+
+.alarm-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+.alarm-info { flex: 1; }
+.alarm-desc { font-size: 12px; font-weight: 500; }
+.alarm-meta { font-size: 10px; color: var(--text2); font-family: var(--mono); margin-top: 2px; }
+.alarm-equip { font-size: 10px; color: var(--text3); margin-top: 1px; }
+
+.filter-btns { display: flex; gap: 8px; margin-bottom: 14px; }
+.filter-btn {
+  padding: 4px 12px;
+  border-radius: 20px;
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--text2);
+  font-size: 11px;
+  font-family: var(--font);
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.filter-btn.active, .filter-btn:hover { border-color: var(--cyan); color: var(--cyan); background: rgba(0,212,255,0.07); }
+
+/* ══════════════════════════════════════
+   TAB 2 — 3D BUILDING
+══════════════════════════════════════ */
+.building-wrap {
+  display: grid;
+  grid-template-columns: 1fr 320px;
+  gap: 20px;
+  min-height: 600px;
+}
+@media(max-width:900px){ .building-wrap{ grid-template-columns:1fr; } }
+
+.iso-scene {
+  perspective: 1200px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 520px;
+  position: relative;
+}
+
+.building-container {
+  transform-style: preserve-3d;
+  transform: rotateX(35deg) rotateZ(-40deg);
+  position: relative;
+}
+
+.building-container.rotate-anim {
+  animation: buildingRotate 20s linear infinite;
+}
+@keyframes buildingRotate {
+  from { transform: rotateX(35deg) rotateZ(-40deg); }
+  to { transform: rotateX(35deg) rotateZ(320deg); }
+}
+
+.iso-floor {
+  position: relative;
+  transform-style: preserve-3d;
+}
+
+.iso-room {
+  position: absolute;
+  transform-style: preserve-3d;
+  cursor: pointer;
+  transition: all 0.3s;
+}
+.iso-room:hover { filter: brightness(1.3); }
+.iso-room:hover .room-face-top { transform: translateZ(2px); }
+
+.room-face {
+  position: absolute;
+  border: 1px solid rgba(0,0,0,0.3);
+}
+.room-face-top {
+  transform-origin: 50% 50%;
+}
+.room-face-front {
+  transform-origin: top center;
+}
+.room-face-right {
+  transform-origin: left center;
+}
+
+.iso-floor-r1 {
+  position: absolute;
+}
+
+.floor-selector {
+  position: absolute;
+  top: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 8px;
+  z-index: 10;
+}
+.floor-btn {
+  padding: 6px 14px;
+  background: rgba(13,21,38,0.9);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  color: var(--text2);
+  font-size: 11px;
+  font-family: var(--font);
+  cursor: pointer;
+  transition: all 0.2s;
+  backdrop-filter: blur(8px);
+}
+.floor-btn.active {
+  border-color: var(--cyan);
+  color: var(--cyan);
+  background: rgba(0,212,255,0.1);
+}
+
+.rotate-toggle {
+  position: absolute;
+  bottom: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 7px 18px;
+  background: rgba(13,21,38,0.9);
+  border: 1px solid var(--border-bright);
+  border-radius: 20px;
+  color: var(--cyan);
+  font-size: 11px;
+  font-family: var(--font);
+  cursor: pointer;
+  transition: all 0.2s;
+  backdrop-filter: blur(8px);
+  z-index: 10;
+}
+.rotate-toggle:hover { background: rgba(0,212,255,0.1); }
+
+.status-legend {
+  position: absolute;
+  bottom: 50px;
+  left: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  background: rgba(13,21,38,0.85);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 10px 14px;
+  backdrop-filter: blur(8px);
+  z-index: 10;
+}
+.legend-item { display: flex; align-items: center; gap: 8px; font-size: 11px; color: var(--text3); }
+.legend-dot { width: 10px; height: 10px; border-radius: 50%; }
+
+.room-detail-panel {
+  background: rgba(13,21,38,0.85);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 20px;
+  backdrop-filter: blur(16px);
+  overflow-y: auto;
+  max-height: 620px;
+}
+.room-detail-panel h3 {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--cyan);
+  margin-bottom: 16px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--border);
+}
+.gtb-point-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 7px 0;
+  border-bottom: 1px solid rgba(255,255,255,0.03);
+  font-size: 12px;
+}
+.gtb-point-type {
+  font-family: var(--mono);
+  font-size: 10px;
+  padding: 1px 6px;
+  border-radius: 3px;
+  font-weight: 600;
+  min-width: 28px;
+  text-align: center;
+}
+.type-di { background: rgba(0,212,255,0.15); color: var(--cyan); }
+.type-do { background: rgba(124,58,237,0.15); color: #a78bfa; }
+.type-ai { background: rgba(16,185,129,0.15); color: var(--green); }
+.type-ao { background: rgba(245,158,11,0.15); color: var(--amber); }
+.gtb-point-val { font-family: var(--mono); font-size: 12px; font-weight: 600; }
+
+/* SVG Fans */
+.chiller-fan {
+  animation: fanSpin 1s linear infinite;
+  transform-origin: 50% 50%;
+}
+
+/* ══════════════════════════════════════
+   ROOM LABEL & TOOLTIP ISO
+══════════════════════════════════════ */
+.room-label {
+  position: absolute;
+  bottom: 4px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(7,11,20,0.85);
+  border: 1px solid rgba(99,179,237,0.25);
+  border-radius: 4px;
+  padding: 2px 6px;
+  font-size: 9px;
+  font-weight: 600;
+  color: #E2E8F0;
+  white-space: nowrap;
+  letter-spacing: 0.04em;
+  pointer-events: none;
+  z-index: 10;
+  backdrop-filter: blur(4px);
+  max-width: 90px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-align: center;
+  line-height: 1.3;
+}
+
+/* Tooltip flottant au hover */
+.iso-tooltip {
+  position: fixed;
+  z-index: 9999;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+.iso-tooltip.visible { opacity: 1; }
+
+.iso-tooltip-inner {
+  background: rgba(7,11,20,0.97);
+  border: 1px solid rgba(0,212,255,0.35);
+  border-radius: 10px;
+  padding: 12px 14px;
+  min-width: 200px;
+  max-width: 260px;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.6), 0 0 20px rgba(0,212,255,0.08);
+  backdrop-filter: blur(16px);
+}
+.iso-tooltip-title {
+  font-size: 12px;
+  font-weight: 700;
+  color: #E2E8F0;
+  margin-bottom: 8px;
+  padding-bottom: 7px;
+  border-bottom: 1px solid rgba(0,212,255,0.15);
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.iso-tooltip-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 10px;
+  padding: 3px 0;
+  color: #94A3B8;
+}
+.iso-tooltip-row span:last-child {
+  font-family: 'JetBrains Mono', monospace;
+  font-weight: 600;
+  color: #E2E8F0;
+}
+.iso-tooltip-status {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 10px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  margin-top: 7px;
+}
+
+/* ══════════════════════════════════════
+   TAB 3 — SUPERVISION
+══════════════════════════════════════ */
+.supervision-layout {
+  display: grid;
+  grid-template-columns: 280px 1fr;
+  gap: 16px;
+}
+@media(max-width:900px){ .supervision-layout{ grid-template-columns:1fr; } }
+
+.tree-panel {
+  padding: 16px;
+  font-size: 12px;
+}
+.tree-section {
+  margin-bottom: 6px;
+}
+.tree-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 8px;
+  border-radius: 6px;
+  cursor: pointer;
+  color: var(--text3);
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  transition: all 0.15s;
+  user-select: none;
+}
+.tree-group:hover { background: rgba(255,255,255,0.04); color: var(--text); }
+.tree-group.open { color: var(--cyan); }
+.tree-group .caret { transition: transform 0.2s; font-size: 10px; }
+.tree-group.open .caret { transform: rotate(90deg); }
+
+.tree-children { padding-left: 20px; overflow: hidden; }
+.tree-child {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 8px;
+  border-radius: 5px;
+  cursor: pointer;
+  color: var(--text2);
+  font-size: 11px;
+  transition: all 0.15s;
+}
+.tree-child:hover { background: rgba(255,255,255,0.03); color: var(--text3); }
+.tree-child.selected {
+  background: rgba(0,212,255,0.08);
+  color: var(--cyan);
+  border-left: 2px solid var(--cyan);
+}
+.tree-dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
+
+.detail-panel { padding: 22px; }
+.equip-header {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 22px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--border);
+}
+.equip-icon-big {
+  width: 52px; height: 52px;
+  border-radius: 12px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 24px;
+}
+.equip-badge {
+  padding: 3px 10px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 600;
+}
+.badge-ok { background: rgba(16,185,129,0.15); color: var(--green); }
+.badge-warn { background: rgba(245,158,11,0.15); color: var(--amber); }
+.badge-alarm { background: rgba(239,68,68,0.15); color: var(--red); }
+
+.points-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+.points-table th {
+  text-align: left;
+  padding: 8px 10px;
+  color: var(--text2);
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  border-bottom: 1px solid var(--border);
+  font-weight: 600;
+}
+.points-table td { padding: 8px 10px; border-bottom: 1px solid rgba(255,255,255,0.03); }
+.points-table tr:hover td { background: rgba(255,255,255,0.02); }
+
+.heatmap-grid {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  gap: 4px;
+  margin-top: 20px;
+}
+.heatmap-cell {
+  aspect-ratio: 1;
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 8px;
+  font-family: var(--mono);
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.3s;
+  position: relative;
+}
+.heatmap-cell:hover { transform: scale(1.15); z-index: 2; }
+
+/* ══════════════════════════════════════
+   TAB 4 — ENERGY
+══════════════════════════════════════ */
+.energy-kpi-row {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px;
+  margin-bottom: 24px;
+}
+@media(max-width:900px){ .energy-kpi-row{ grid-template-columns:repeat(2,1fr); } }
+
+.energy-metric {
+  padding: 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.em-label { font-size: 11px; color: var(--text2); letter-spacing: 0.1em; font-weight: 500; text-transform: uppercase; }
+.em-value { font-size: 36px; font-weight: 700; font-family: var(--mono); line-height: 1; }
+.em-sub { font-size: 11px; color: var(--text2); }
+.em-compare { display: flex; align-items: center; gap: 6px; font-size: 12px; }
+
+.energy-charts-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+@media(max-width:900px){ .energy-charts-row{ grid-template-columns:1fr; } }
+
+/* Gauge */
+.gauge-wrap { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 20px; }
+.gauge-label-main { font-size: 13px; font-weight: 600; color: var(--text); }
+
+/* Sankey */
+.sankey-container { padding: 20px; }
+.sankey-svg { width: 100%; height: 220px; }
+
+/* ══════════════════════════════════════
+   TAB 5 — CCTV
+══════════════════════════════════════ */
+.cctv-header-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 16px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  margin-bottom: 16px;
+  font-size: 12px;
+}
+.cctv-stat { display: flex; align-items: center; gap: 8px; color: var(--text3); }
+.cctv-stat-val { font-family: var(--mono); font-weight: 700; }
+
+.cctv-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+}
+@media(max-width:900px){ .cctv-grid{ grid-template-columns:repeat(2,1fr); } }
+
+.cam-card {
+  border-radius: 10px;
+  overflow: hidden;
+  cursor: pointer;
+  position: relative;
+  border: 1px solid var(--border);
+  background: #000;
+  transition: all 0.2s;
+}
+.cam-card:hover { border-color: var(--cyan); box-shadow: 0 0 16px rgba(0,212,255,0.15); }
+
+.cam-canvas { display: block; width: 100%; aspect-ratio: 16/10; }
+
+.cam-overlay {
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  padding: 8px 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: linear-gradient(to bottom, rgba(0,0,0,0.7), transparent);
+}
+.cam-name { font-size: 10px; font-weight: 600; color: #fff; letter-spacing: 0.06em; }
+.cam-badge {
+  font-size: 9px;
+  font-weight: 700;
+  padding: 1px 6px;
+  border-radius: 3px;
+  letter-spacing: 0.08em;
+}
+.cam-badge.live { background: var(--red); color: #fff; animation: livePulse 1.2s infinite; }
+.cam-badge.offline { background: rgba(100,116,139,0.7); color: var(--text2); }
+
+.cam-bottom {
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+  padding: 8px 10px;
+  background: linear-gradient(to top, rgba(0,0,0,0.8), transparent);
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+}
+.cam-ts { font-family: var(--mono); font-size: 9px; color: var(--cyan); }
+.cam-motion { font-size: 9px; color: var(--amber); font-family: var(--mono); }
+
+.scan-overlay {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: repeating-linear-gradient(0deg, transparent, transparent 3px, rgba(0,212,255,0.03) 3px, rgba(0,212,255,0.03) 4px);
+}
+
+/* Camera modal */
+.cam-modal {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.9);
+  z-index: 9999;
+  align-items: center;
+  justify-content: center;
+}
+.cam-modal.open { display: flex; }
+.cam-modal-inner {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 20px;
+  max-width: 900px;
+  width: 95vw;
+  position: relative;
+}
+.cam-modal-close {
+  position: absolute;
+  top: 16px; right: 16px;
+  background: rgba(255,255,255,0.06);
+  border: none;
+  color: var(--text);
+  font-size: 20px;
+  width: 36px; height: 36px;
+  border-radius: 50%;
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  transition: all 0.2s;
+}
+.cam-modal-close:hover { background: rgba(239,68,68,0.2); color: var(--red); }
+
+/* ══════════════════════════════════════
+   TAB 6 — ALARMS
+══════════════════════════════════════ */
+.alarm-counters {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+  margin-bottom: 20px;
+}
+.alarm-counter-card {
+  padding: 18px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.alarm-counter-val {
+  font-size: 42px;
+  font-weight: 700;
+  font-family: var(--mono);
+  line-height: 1;
+}
+.alarm-counter-val.pulse-red { animation: countPulse 1s ease infinite; }
+@keyframes countPulse {
+  0%,100% { text-shadow: 0 0 10px currentColor; }
+  50% { text-shadow: 0 0 25px currentColor, 0 0 40px currentColor; }
+}
+.alarm-counter-icon { font-size: 28px; }
+
+.alarm-list-full { display: flex; flex-direction: column; gap: 8px; }
+.alarm-full-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 14px 16px;
+  border-radius: 9px;
+  border-left: 3px solid;
+  background: var(--surface2);
+  transition: all 0.2s;
+}
+.alarm-full-item:hover { background: rgba(255,255,255,0.03); }
+.alarm-full-item.critical { border-left-color: var(--red); }
+.alarm-full-item.warning { border-left-color: var(--amber); }
+.alarm-full-item.info { border-left-color: var(--cyan); }
+
+.alarm-bell {
+  font-size: 18px;
+  animation: bellShake 2s ease infinite;
+}
+.alarm-full-item:not(.critical) .alarm-bell { animation: none; }
+@keyframes bellShake {
+  0%,100% { transform: rotate(0deg); }
+  20% { transform: rotate(-15deg); }
+  40% { transform: rotate(15deg); }
+  60% { transform: rotate(-8deg); }
+  80% { transform: rotate(8deg); }
+}
+
+.ack-btn {
+  padding: 4px 12px;
+  border-radius: 5px;
+  border: 1px solid var(--border-bright);
+  background: transparent;
+  color: var(--text2);
+  font-size: 11px;
+  font-family: var(--font);
+  cursor: pointer;
+  transition: all 0.2s;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.ack-btn:hover { border-color: var(--green); color: var(--green); }
+.ack-btn.acked { border-color: var(--green); color: var(--green); opacity: 0.6; cursor: default; }
+
+/* ══════════════════════════════════════
+   TAB 7 — COMMUNICATIONS
+══════════════════════════════════════ */
+.comms-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+}
+@media(max-width:900px){ .comms-grid{ grid-template-columns:1fr; } }
+
+.form-card { padding: 26px; }
+.form-title { font-size: 15px; font-weight: 600; margin-bottom: 22px; color: var(--text); }
+
+.form-group { margin-bottom: 16px; }
+.form-label { font-size: 11px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 6px; display: block; }
+.form-input, .form-select, .form-textarea {
+  width: 100%;
+  background: rgba(0,0,0,0.3);
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  padding: 10px 14px;
+  color: var(--text);
+  font-family: var(--font);
+  font-size: 13px;
+  transition: all 0.25s;
+  outline: none;
+}
+.form-input:focus, .form-select:focus, .form-textarea:focus {
+  border-color: var(--cyan);
+  box-shadow: 0 0 0 3px rgba(0,212,255,0.1), 0 0 20px rgba(0,212,255,0.05);
+}
+.form-textarea { resize: vertical; min-height: 80px; }
+.form-select option { background: var(--surface); }
+
+.submit-btn {
+  width: 100%;
+  padding: 12px;
+  border-radius: 8px;
+  background: linear-gradient(135deg, rgba(0,212,255,0.2), rgba(124,58,237,0.2));
+  border: 1px solid rgba(0,212,255,0.3);
+  color: var(--cyan);
+  font-family: var(--font);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.25s;
+  letter-spacing: 0.05em;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  position: relative;
+  overflow: hidden;
+}
+.submit-btn:hover {
+  background: linear-gradient(135deg, rgba(0,212,255,0.35), rgba(124,58,237,0.35));
+  box-shadow: 0 0 20px rgba(0,212,255,0.2);
+}
+.btn-spinner {
+  display: none;
+  width: 16px; height: 16px;
+  border: 2px solid transparent;
+  border-top-color: var(--cyan);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+.btn-check { display: none; }
+
+/* Timeline */
+.history-timeline { margin-top: 20px; }
+.timeline-item {
+  display: flex;
+  gap: 14px;
+  padding-bottom: 20px;
+  position: relative;
+}
+.timeline-item:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  left: 11px;
+  top: 24px;
+  bottom: 0;
+  width: 1px;
+  background: var(--border);
+}
+.timeline-dot {
+  width: 24px; height: 24px;
+  border-radius: 50%;
+  background: rgba(0,212,255,0.15);
+  border: 1px solid rgba(0,212,255,0.3);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 10px;
+  flex-shrink: 0;
+}
+.timeline-content { flex: 1; }
+.timeline-title { font-size: 12px; font-weight: 600; margin-bottom: 2px; }
+.timeline-ts { font-size: 10px; color: var(--text2); font-family: var(--mono); }
+
+/* ══════════════════════════════════════
+   TOAST NOTIFICATION
+══════════════════════════════════════ */
+.toast-container {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 8px;
+  z-index: 9998;
+}
+.toast {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 12px 16px;
+  min-width: 280px;
+  max-width: 360px;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  animation: toastIn 0.35s cubic-bezier(0.4,0,0.2,1);
+  box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+}
+@keyframes toastIn {
+  from { transform: translateX(100%); opacity: 0; }
+  to { transform: translateX(0); opacity: 1; }
+}
+.toast.fade-out { animation: toastOut 0.35s forwards; }
+@keyframes toastOut {
+  to { transform: translateX(100%); opacity: 0; }
+}
+.toast-icon { font-size: 18px; flex-shrink: 0; margin-top: 1px; }
+.toast-title { font-size: 12px; font-weight: 600; }
+.toast-msg { font-size: 11px; color: var(--text2); margin-top: 2px; }
+.toast.critical { border-left: 3px solid var(--red); }
+.toast.warning { border-left: 3px solid var(--amber); }
+.toast.info { border-left: 3px solid var(--cyan); }
+
+/* ══════════════════════════════════════
+   MODAL
+══════════════════════════════════════ */
+.modal-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.7);
+  z-index: 9000;
+  align-items: center;
+  justify-content: center;
+}
+.modal-overlay.open { display: flex; }
+.modal-box {
+  background: var(--surface);
+  border: 1px solid var(--border-bright);
+  border-radius: 14px;
+  padding: 28px;
+  max-width: 400px;
+  width: 90%;
+  animation: modalIn 0.25s cubic-bezier(0.4,0,0.2,1);
+}
+@keyframes modalIn {
+  from { transform: scale(0.95); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+.modal-title { font-size: 16px; font-weight: 600; margin-bottom: 12px; color: var(--red); }
+.modal-msg { font-size: 13px; color: var(--text3); line-height: 1.6; margin-bottom: 20px; }
+.modal-actions { display: flex; gap: 10px; justify-content: flex-end; }
+.btn-cancel {
+  padding: 8px 18px;
+  border-radius: 7px;
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--text2);
+  font-family: var(--font);
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.btn-cancel:hover { border-color: var(--text3); color: var(--text); }
+.btn-confirm {
+  padding: 8px 18px;
+  border-radius: 7px;
+  border: none;
+  background: var(--red);
+  color: #fff;
+  font-family: var(--font);
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.btn-confirm:hover { filter: brightness(1.15); }
+
+/* Misc */
+.mt-4 { margin-top: 16px; }
+.mt-6 { margin-top: 24px; }
+.flex { display: flex; }
+.items-center { align-items: center; }
+.gap-2 { gap: 8px; }
+.text-cyan { color: var(--cyan); }
+.text-amber { color: var(--amber); }
+.text-green { color: var(--green); }
+.text-red { color: var(--red); }
+.text-violet { color: #a78bfa; }
+.font-mono { font-family: var(--mono); }
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 5px; height: 5px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: rgba(99,179,237,0.2); border-radius: 3px; }
+
+.section-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+@media(max-width:900px){ .section-row{ grid-template-columns:1fr; } }
+</style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar">
+  <div class="nav-left">
+    <div class="nav-logo">
+      <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+        <rect x="2" y="2" width="24" height="24" rx="6" fill="rgba(0,212,255,0.1)" stroke="rgba(0,212,255,0.4)" stroke-width="1.5"/>
+        <rect x="6" y="6" width="7" height="7" rx="2" fill="#00D4FF" opacity="0.8"/>
+        <rect x="15" y="6" width="7" height="7" rx="2" fill="#7C3AED" opacity="0.8"/>
+        <rect x="6" y="15" width="7" height="7" rx="2" fill="#10B981" opacity="0.8"/>
+        <rect x="15" y="15" width="7" height="7" rx="2" fill="#F59E0B" opacity="0.8"/>
+      </svg>
+      MANT Connect
+    </div>
+    <span class="badge-live">LIVE</span>
+  </div>
+  <div class="nav-center">
+    <div class="nav-title">GTB — DATA CENTER R+1 · ESME SUDRIA LILLE</div>
+    <div class="nav-status">
+      <span class="status-dot"></span>
+      TOUS SYSTÈMES OPÉRATIONNELS
+    </div>
+  </div>
+  <div class="nav-right">
+    <span id="navClock">--:--:--</span>
+    <span class="badge-esme">ESME 2026</span>
+  </div>
+</nav>
+
+<!-- ALERT BANNER -->
+<div class="alert-banner" id="alertBanner">
+  <div class="alert-scroll" id="alertText">⚠ ALERTE — UPS Eaton 9PX : Charge 82% — Seuil nominal 80% dépassé ⚠ ALERTE — UPS Eaton 9PX : Charge 82% — Seuil nominal 80% dépassé ⚠</div>
+</div>
+
+<!-- TABS -->
+<div class="tabs-bar" id="tabsBar" style="top:60px">
+  <button class="tab-btn active" onclick="switchTab(0)"><span class="tab-icon">📊</span> Dashboard</button>
+  <button class="tab-btn" onclick="switchTab(1)"><span class="tab-icon">🏗</span> Vue 3D Bâtiment</button>
+  <button class="tab-btn" onclick="switchTab(2)"><span class="tab-icon">🔧</span> Supervision</button>
+  <button class="tab-btn" onclick="switchTab(3)"><span class="tab-icon">⚡</span> Énergie & PUE</button>
+  <button class="tab-btn" onclick="switchTab(4)"><span class="tab-icon">📷</span> CCTV</button>
+  <button class="tab-btn" onclick="switchTab(5)"><span class="tab-icon">🚨</span> Alarmes <span id="alarmBadge" style="background:rgba(239,68,68,0.2);color:var(--red);font-size:10px;padding:1px 6px;border-radius:10px;font-family:var(--mono);">3</span></button>
+  <button class="tab-btn" onclick="switchTab(6)"><span class="tab-icon">📡</span> Communications</button>
+</div>
+
+<main class="main">
+
+<!-- ══════════════════════════════════════
+     TAB 1 — DASHBOARD
+══════════════════════════════════════ -->
+<div class="tab-content active" id="tab0">
+  <div class="section-label">KPI TEMPS RÉEL — INFRASTRUCTURE MANT CONNECT</div>
+  <div class="kpi-grid" id="kpiGrid">
+    <!-- injected by JS -->
+  </div>
+
+  <div class="section-label">GRAPHIQUES TEMPS RÉEL</div>
+  <div class="charts-row">
+    <div class="glass-card chart-card">
+      <div class="chart-title">
+        Températures — Dernières 24h
+        <span class="chart-subtitle">Salle IT 1 · Salle IT 2 · Open-space</span>
+      </div>
+      <div class="chart-container" style="height:240px">
+        <canvas id="tempChart"></canvas>
+      </div>
+    </div>
+    <div class="glass-card chart-card">
+      <div class="chart-title">Répartition Électrique</div>
+      <div class="chart-container" style="height:240px; display:flex; align-items:center; justify-content:center; position:relative;">
+        <canvas id="donutChart"></canvas>
+        <div id="donutCenter" style="position:absolute; text-align:center; pointer-events:none;">
+          <div style="font-size:22px;font-weight:700;font-family:var(--mono);color:var(--cyan);" id="donutVal">0</div>
+          <div style="font-size:10px;color:var(--text2);letter-spacing:0.05em;">kW TOTAL</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section-label">JOURNAL DES ÉVÉNEMENTS — FLUX TEMPS RÉEL</div>
+  <div class="glass-card" style="padding:18px">
+    <div class="filter-btns">
+      <button class="filter-btn active" onclick="filterAlarms('all',this)">Tous</button>
+      <button class="filter-btn" onclick="filterAlarms('critical',this)">🔴 Critique</button>
+      <button class="filter-btn" onclick="filterAlarms('warning',this)">🟡 Alerte</button>
+      <button class="filter-btn" onclick="filterAlarms('info',this)">🔵 Info</button>
+    </div>
+    <div class="alarm-row" id="alarmTimeline"></div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     TAB 2 — 3D BUILDING
+══════════════════════════════════════ -->
+<div class="tab-content" id="tab1">
+  <div class="section-label">VUE ISOMÉTRIQUE 3D — BÂTIMENT R+1</div>
+  <div class="building-wrap">
+    <div class="glass-card" style="padding:20px; position:relative; overflow:hidden;">
+      <div class="floor-selector">
+        <button class="floor-btn active" onclick="selectFloor('rdc',this)">RdC — IT</button>
+        <button class="floor-btn" onclick="selectFloor('r1',this)">R+1 — Tertiaire</button>
+        <button class="floor-btn" onclick="selectFloor('roof',this)">Toiture</button>
+      </div>
+      <div class="iso-scene" id="isoScene">
+        <!-- Built by JS -->
+      </div>
+      <div class="status-legend">
+        <div class="legend-item"><span class="legend-dot" style="background:var(--green)"></span> Nominal</div>
+        <div class="legend-item"><span class="legend-dot" style="background:var(--amber)"></span> Alerte</div>
+        <div class="legend-item"><span class="legend-dot" style="background:var(--red)"></span> Alarme</div>
+        <div class="legend-item"><span class="legend-dot" style="background:var(--text2)"></span> Hors service</div>
+      </div>
+      <button class="rotate-toggle" onclick="toggleRotate()" id="rotateBtn">⟳ Rotation Auto</button>
+    </div>
+    <div class="room-detail-panel" id="roomDetailPanel">
+      <h3>📋 Détail Salle</h3>
+      <div id="roomDetailContent" style="color:var(--text2);font-size:12px;">
+        Cliquez sur une salle pour voir les points GTB associés.
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     TAB 3 — SUPERVISION
+══════════════════════════════════════ -->
+<div class="tab-content" id="tab2">
+  <div class="section-label">ARBORESCENCE ÉQUIPEMENTS — POINTS GTB</div>
+  <div class="supervision-layout">
+    <div class="glass-card tree-panel" id="treePanel">
+      <!-- injected by JS -->
+    </div>
+    <div class="glass-card detail-panel" id="equipDetailPanel">
+      <div style="color:var(--text2); font-size:12px; text-align:center; margin-top:60px;">
+        ← Sélectionnez un équipement dans l'arborescence
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     TAB 4 — ENERGY
+══════════════════════════════════════ -->
+<div class="tab-content" id="tab3">
+  <div class="section-label">PERFORMANCE ÉNERGÉTIQUE GLOBALE</div>
+  <div class="energy-kpi-row">
+    <div class="glass-card energy-metric">
+      <div class="em-label">PUE Actuel</div>
+      <div class="em-value text-violet" id="pueVal">1.39</div>
+      <div class="em-compare">
+        <span class="text-green">↓ -0.21</span>
+        <span style="font-size:11px;color:var(--text2)">vs EU moyenne 1.60</span>
+      </div>
+    </div>
+    <div class="glass-card energy-metric">
+      <div class="em-label">Consommation / Jour</div>
+      <div class="em-value text-cyan" id="energyDay">8 280</div>
+      <div class="em-sub">kWh · ≈ 1 160 €/jour</div>
+    </div>
+    <div class="glass-card energy-metric">
+      <div class="em-label">Récupération Chaleur IT</div>
+      <div class="em-value text-green">160</div>
+      <div class="em-sub">kW valorisés → chauffage tertiaire</div>
+    </div>
+    <div class="glass-card energy-metric">
+      <div class="em-label">CO₂ Évité Free-Cooling</div>
+      <div class="em-value text-amber" id="co2Val">127</div>
+      <div class="em-sub">kg CO₂ / jour (~200 j/an)</div>
+    </div>
+  </div>
+
+  <div class="energy-charts-row">
+    <div class="glass-card chart-card">
+      <div class="chart-title">Consommation 7 derniers jours</div>
+      <div class="chart-container" style="height:220px">
+        <canvas id="barChart7d"></canvas>
+      </div>
+    </div>
+    <div class="glass-card gauge-wrap">
+      <div class="gauge-label-main">Jauge PUE — Indice Efficience</div>
+      <canvas id="gaugeCanvas" width="280" height="170"></canvas>
+      <div style="font-size:11px;color:var(--text2);text-align:center;">
+        <span class="text-green">Vert &lt;1.6</span> · <span class="text-amber">Ambre 1.6-2.0</span> · <span class="text-red">Rouge &gt;2.0</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="section-label">FLUX D'ÉNERGIE SANKEY</div>
+  <div class="glass-card sankey-container">
+    <svg class="sankey-svg" viewBox="0 0 900 220" id="sankeySvg"></svg>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     TAB 5 — CCTV
+══════════════════════════════════════ -->
+<div class="tab-content" id="tab4">
+  <div class="cctv-header-bar">
+    <div class="flex gap-2 items-center">
+      <span class="status-dot"></span>
+      <span class="cctv-stat"><span class="cctv-stat-val text-green">14</span>/14 caméras actives</span>
+    </div>
+    <div class="cctv-stat">🎬 <span class="cctv-stat-val text-amber" id="motionCount">3</span> mouvements détectés</div>
+    <div class="cctv-stat">💾 NVR RAID-1 <span class="cctv-stat-val text-amber">87%</span> · Rétention 30j</div>
+    <div class="cctv-stat">🔗 Switch PoE 802.3at · 30W/port</div>
+  </div>
+  <div class="cctv-grid" id="cctvGrid"></div>
+</div>
+
+<!-- ══════════════════════════════════════
+     TAB 6 — ALARMS
+══════════════════════════════════════ -->
+<div class="tab-content" id="tab5">
+  <div class="alarm-counters">
+    <div class="glass-card alarm-counter-card">
+      <div>
+        <div class="alarm-counter-val text-red pulse-red" id="critCount">1</div>
+        <div style="font-size:12px;color:var(--text2);margin-top:4px;">Critiques</div>
+      </div>
+      <span class="alarm-counter-icon">🚨</span>
+    </div>
+    <div class="glass-card alarm-counter-card">
+      <div>
+        <div class="alarm-counter-val text-amber" id="warnCount">2</div>
+        <div style="font-size:12px;color:var(--text2);margin-top:4px;">Alertes</div>
+      </div>
+      <span class="alarm-counter-icon">⚠️</span>
+    </div>
+    <div class="glass-card alarm-counter-card">
+      <div>
+        <div class="alarm-counter-val text-cyan" id="infoCount">5</div>
+        <div style="font-size:12px;color:var(--text2);margin-top:4px;">Informations</div>
+      </div>
+      <span class="alarm-counter-icon">ℹ️</span>
+    </div>
+  </div>
+  <div class="section-label">LISTE DES ALARMES ACTIVES</div>
+  <div class="alarm-list-full" id="alarmListFull"></div>
+</div>
+
+<!-- ══════════════════════════════════════
+     TAB 7 — COMMUNICATIONS
+══════════════════════════════════════ -->
+<div class="tab-content" id="tab6">
+  <div class="comms-grid">
+    <div class="glass-card form-card">
+      <div class="form-title">📧 Signalement d'Incident</div>
+      <div class="form-group">
+        <label class="form-label text-cyan">Équipement</label>
+        <select class="form-select" id="incEquip">
+          <option>UPS Eaton 9PX 250 kVA</option>
+          <option>Chiller Trane CGAX #1</option>
+          <option>Chiller Trane CGAX #2</option>
+          <option>CRAC Salle IT 1 — #1</option>
+          <option>CRAC Salle IT 2 — #4</option>
+          <option>Groupe Électrogène SDMO J450K</option>
+          <option>CTA Aldes DFE Connect</option>
+          <option>Batteries VRLA 48V</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label text-violet">Niveau</label>
+        <select class="form-select" id="incLevel">
+          <option>Critique</option>
+          <option>Alerte</option>
+          <option>Information</option>
+          <option>Maintenance préventive</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label text-cyan">Description</label>
+        <textarea class="form-textarea" id="incDesc" placeholder="Décrivez l'incident ou la situation observée…"></textarea>
+      </div>
+      <div class="form-group">
+        <label class="form-label" style="color:var(--text2)">Opérateur</label>
+        <input type="text" class="form-input" value="Ayoub MAALMI — GTB" id="incOp">
+      </div>
+      <button class="submit-btn" onclick="submitIncident(this)">
+        <div class="btn-spinner" id="sp1"></div>
+        <svg class="btn-check" id="chk1" width="16" height="16" viewBox="0 0 16 16" fill="none">
+          <path d="M3 8L6.5 11.5L13 4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="20" stroke-dashoffset="20">
+            <animate attributeName="stroke-dashoffset" from="20" to="0" dur="0.4s" fill="freeze" id="checkAnim1"/>
+          </path>
+        </svg>
+        <span id="submitTxt1">📤 Envoyer le signalement</span>
+      </button>
+    </div>
+    <div class="glass-card form-card">
+      <div class="form-title">🔧 Ordre de Maintenance</div>
+      <div class="form-group">
+        <label class="form-label text-green">Type d'intervention</label>
+        <select class="form-select">
+          <option>Maintenance préventive planifiée</option>
+          <option>Maintenance corrective urgente</option>
+          <option>Vérification périodique</option>
+          <option>Mise à jour firmware/software</option>
+          <option>Test groupe électrogène</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label text-cyan">Équipement concerné</label>
+        <select class="form-select">
+          <option>Groupe électrogène SDMO J450K</option>
+          <option>UPS Eaton 9PX</option>
+          <option>Batteries VRLA (test autonomie)</option>
+          <option>Chillers Trane CGAX (filtres)</option>
+          <option>CTA (filtres G4+F7)</option>
+          <option>Détecteurs SSI (test)</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label text-violet">Date planifiée</label>
+        <input type="date" class="form-input" id="maintDate">
+      </div>
+      <div class="form-group">
+        <label class="form-label" style="color:var(--text2)">Technicien assigné</label>
+        <input type="text" class="form-input" value="Nathan LESIEUX — CFO/Électrique">
+      </div>
+      <div class="form-group">
+        <label class="form-label" style="color:var(--text2)">Notes</label>
+        <textarea class="form-textarea" placeholder="Instructions spécifiques, consignes de sécurité…" style="min-height:60px;"></textarea>
+      </div>
+      <button class="submit-btn" onclick="submitMaint(this)">
+        <div class="btn-spinner" id="sp2"></div>
+        <svg class="btn-check" id="chk2" width="16" height="16" viewBox="0 0 16 16" fill="none">
+          <path d="M3 8L6.5 11.5L13 4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="20" stroke-dashoffset="20">
+            <animate attributeName="stroke-dashoffset" from="20" to="0" dur="0.4s" fill="freeze" id="checkAnim2"/>
+          </path>
+        </svg>
+        <span id="submitTxt2">📋 Créer l'ordre de maintenance</span>
+      </button>
+    </div>
+  </div>
+  <div class="section-label mt-6">HISTORIQUE DES COMMUNICATIONS</div>
+  <div class="glass-card" style="padding:22px">
+    <div class="history-timeline" id="historyTimeline"></div>
+  </div>
+</div>
+
+</main>
+
+<!-- Toast container -->
+<div class="toast-container" id="toastContainer"></div>
+
+<!-- ISO Room Tooltip -->
+<div class="iso-tooltip" id="isoTooltip">
+  <div class="iso-tooltip-inner" id="isoTooltipInner"></div>
+</div>
+
+<!-- Modal -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal-box">
+    <div class="modal-title" id="modalTitle">⚠ Confirmation requise</div>
+    <div class="modal-msg" id="modalMsg">Êtes-vous sûr de vouloir exécuter cette action ?</div>
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeModal()">Annuler</button>
+      <button class="btn-confirm" id="modalConfirm" onclick="closeModal()">Confirmer</button>
+    </div>
+  </div>
+</div>
+
+<!-- Camera modal -->
+<div class="cam-modal" id="camModal">
+  <div class="cam-modal-inner">
+    <button class="cam-modal-close" onclick="closeCamModal()">✕</button>
+    <div style="font-size:13px;font-weight:600;color:var(--cyan);margin-bottom:12px;" id="camModalTitle">Caméra</div>
+    <canvas id="camModalCanvas" style="width:100%;border-radius:8px;display:block;"></canvas>
+    <div style="margin-top:10px;display:flex;gap:12px;font-size:11px;color:var(--text2);font-family:var(--mono);" id="camModalInfo"></div>
+  </div>
+</div>
+
+<script>
+// ══════════════════════════════════════
+// GLOBAL STATE
+// ══════════════════════════════════════
+let activeTab = 0;
+let chartInstances = {};
+let intervals = [];
+let alarmFilter = 'all';
+let isRotating = false;
+let selectedFloor = 'rdc';
+
+const NOW = () => new Date();
+
+// ══════════════════════════════════════
+// CLOCK
+// ══════════════════════════════════════
+function updateClock() {
+  const d = NOW();
+  document.getElementById('navClock').textContent =
+    d.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit',second:'2-digit'}) +
+    ' · ' + d.toLocaleDateString('fr-FR',{day:'2-digit',month:'2-digit',year:'numeric'});
+}
+setInterval(updateClock, 1000);
+updateClock();
+
+// Show alert banner after 3s
+setTimeout(() => {
+  document.getElementById('alertBanner').classList.add('active');
+  document.querySelector('.tabs-bar').style.top = '92px';
+  document.querySelector('.main').style.marginTop = '138px';
+}, 3000);
+
+// ══════════════════════════════════════
+// TABS
+// ══════════════════════════════════════
+function switchTab(idx) {
+  document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab' + idx).classList.add('active');
+  document.querySelectorAll('.tab-btn')[idx].classList.add('active');
+  activeTab = idx;
+  if (idx === 3) { setTimeout(drawGauge, 100); setTimeout(drawSankey, 100); }
+  if (idx === 4) renderCCTV();
+}
+
+// ══════════════════════════════════════
+// KPI DATA
+// ══════════════════════════════════════
+const kpis = [
+  { id:'kpiIT', label:'Baies IT', value:160, unit:'kW', color:'var(--cyan)', icon:'🖥', bar:57, trend:'+0%', trendClass:'trend-stable', spark:[155,158,160,162,160,159,160] },
+  { id:'kpiFroid', label:'Froid Total', value:268, unit:'kW / 280 kW', color:'var(--green)', icon:'❄', bar:96, trend:'-1%', trendClass:'trend-up', spark:[265,267,268,270,268,267,268] },
+  { id:'kpiUPS', label:'Charge UPS', value:82, unit:'%', color:'var(--amber)', icon:'⚡', bar:82, trend:'+2%', trendClass:'trend-warn', spark:[78,79,80,81,82,82,82] },
+  { id:'kpiBat', label:'Autonomie Bat.', value:20, unit:'min', color:'var(--green)', icon:'🔋', bar:100, trend:'stable', trendClass:'trend-stable', spark:[20,20,20,20,20,20,20] },
+  { id:'kpiGE', label:'Carburant GE', value:87, unit:'%', color:'var(--green)', icon:'⛽', bar:87, trend:'-0.3%', trendClass:'trend-stable', spark:[90,89,88,88,87,87,87] },
+  { id:'kpiT1', label:'T° Salle IT 1', value:22.4, unit:'°C', color:'var(--green)', icon:'🌡', bar:72, trend:'stable', trendClass:'trend-stable', spark:[22.1,22.3,22.4,22.3,22.4,22.5,22.4] },
+  { id:'kpiT2', label:'T° Salle IT 2', value:23.1, unit:'°C', color:'var(--green)', icon:'🌡', bar:78, trend:'+0.2', trendClass:'trend-stable', spark:[22.8,23.0,23.1,23.0,23.2,23.1,23.1] },
+  { id:'kpiPUE', label:'PUE', value:1.39, unit:'', color:'#a78bfa', icon:'📊', bar:70, trend:'↓ -0.01', trendClass:'trend-up', spark:[1.41,1.40,1.40,1.39,1.40,1.39,1.39] },
+];
+
+function renderKPIs() {
+  const grid = document.getElementById('kpiGrid');
+  grid.innerHTML = '';
+  kpis.forEach((k, i) => {
+    const div = document.createElement('div');
+    div.className = 'glass-card kpi-card';
+    div.innerHTML = `
+      <div class="kpi-header">
+        <div class="kpi-icon" style="background:${k.color}20;">${k.icon}</div>
+        <span class="kpi-trend ${k.trendClass}">${k.trend}</span>
+      </div>
+      <div class="kpi-value" id="${k.id}Val" style="color:${k.color}">0</div>
+      <div class="kpi-label">${k.label} <span style="color:var(--text3)">${k.unit}</span></div>
+      <canvas class="sparkline-canvas" id="${k.id}Spark"></canvas>
+      <div class="kpi-bar-track"><div class="kpi-bar-fill" id="${k.id}Bar" style="width:0%;background:${k.color}"></div></div>
+    `;
+    grid.appendChild(div);
+    // Animate counter
+    animateCounter(k.id+'Val', 0, k.value, 1500, k.value < 10 ? 2 : 0);
+    // Animate bar
+    setTimeout(() => { document.getElementById(k.id+'Bar').style.width = k.bar + '%'; }, 200);
+    // Draw sparkline
+    setTimeout(() => drawSparkline(k.id+'Spark', k.spark, k.color), 300);
+  });
+}
+
+function animateCounter(id, from, to, dur, decimals=0) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  const start = performance.now();
+  function step(now) {
+    const p = Math.min((now - start) / dur, 1);
+    const ease = 1 - Math.pow(1 - p, 3);
+    const val = from + (to - from) * ease;
+    el.textContent = val.toFixed(decimals);
+    if (p < 1) requestAnimationFrame(step);
+  }
+  requestAnimationFrame(step);
+}
+
+function drawSparkline(id, data, color) {
+  const canvas = document.getElementById(id);
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  canvas.width = canvas.offsetWidth || 150;
+  canvas.height = 28;
+  const min = Math.min(...data), max = Math.max(...data);
+  const range = max - min || 1;
+  const w = canvas.width, h = canvas.height;
+  ctx.clearRect(0,0,w,h);
+  const grad = ctx.createLinearGradient(0,0,0,h);
+  grad.addColorStop(0, color.replace(')', ',0.3)').replace('var(', '').replace('--cyan', '#00D4FF').replace('--green', '#10B981').replace('--amber', '#F59E0B'));
+  grad.addColorStop(1, 'transparent');
+  ctx.beginPath();
+  data.forEach((v, i) => {
+    const x = (i / (data.length-1)) * w;
+    const y = h - ((v - min) / range) * (h * 0.8) - h*0.1;
+    i === 0 ? ctx.moveTo(x,y) : ctx.lineTo(x,y);
+  });
+  const colorHex = color.includes('cyan') ? '#00D4FF' : color.includes('green') ? '#10B981' : color.includes('amber') ? '#F59E0B' : color.includes('a78bfa') ? '#a78bfa' : '#00D4FF';
+  ctx.strokeStyle = colorHex;
+  ctx.lineWidth = 1.5;
+  ctx.stroke();
+}
+
+// ══════════════════════════════════════
+// CHARTS
+// ══════════════════════════════════════
+const hours = Array.from({length:24}, (_,i) => `${String(i).padStart(2,'0')}:00`);
+function tempData(base, noise) { return Array.from({length:24}, () => base + (Math.random()-0.5)*noise); }
+
+function initTempChart() {
+  const ctx = document.getElementById('tempChart').getContext('2d');
+  if (chartInstances.temp) chartInstances.temp.destroy();
+  const it1 = tempData(22.4, 0.8), it2 = tempData(23.1, 0.6), os = tempData(21.5, 1.5);
+  chartInstances.temp = new Chart(ctx, {
+    type:'line',
+    data:{
+      labels: hours,
+      datasets:[
+        { label:'T° Salle IT 1', data:it1, borderColor:'#00D4FF', borderWidth:2, pointRadius:0, tension:0.4,
+          backgroundColor:'rgba(0,212,255,0.05)', fill:false },
+        { label:'T° Salle IT 2', data:it2, borderColor:'#7C3AED', borderWidth:2, pointRadius:0, tension:0.4,
+          backgroundColor:'rgba(124,58,237,0.05)', fill:false },
+        { label:'Open-space', data:os, borderColor:'#10B981', borderWidth:2, pointRadius:0, tension:0.4,
+          backgroundColor:'rgba(16,185,129,0.05)', fill:false },
+      ]
+    },
+    options:{
+      responsive:true, maintainAspectRatio:false,
+      plugins:{
+        legend:{ labels:{ color:'#94A3B8', font:{size:11,family:'Space Grotesk'}, boxWidth:20 } },
+        tooltip:{ backgroundColor:'rgba(13,21,38,0.95)', borderColor:'rgba(0,212,255,0.3)', borderWidth:1,
+          titleColor:'#E2E8F0', bodyColor:'#94A3B8', titleFont:{size:12}, bodyFont:{size:11} }
+      },
+      scales:{
+        x:{ grid:{ color:'rgba(255,255,255,0.04)' }, ticks:{ color:'#64748B', font:{size:10}, maxTicksLimit:8 } },
+        y:{ grid:{ color:'rgba(255,255,255,0.04)' }, ticks:{ color:'#64748B', font:{size:10} },
+          min:15, max:28 }
+      },
+      animation:{ duration:1000, easing:'easeInOutCubic' }
+    }
+  });
+  // Green zone annotations drawn manually
+}
+
+function initDonutChart() {
+  const ctx = document.getElementById('donutChart').getContext('2d');
+  if (chartInstances.donut) chartInstances.donut.destroy();
+  chartInstances.donut = new Chart(ctx, {
+    type:'doughnut',
+    data:{
+      labels:['IT Critique', 'CVC', 'Tertiaire'],
+      datasets:[{ data:[204, 112, 28.5],
+        backgroundColor:['rgba(0,212,255,0.8)','rgba(124,58,237,0.8)','rgba(16,185,129,0.8)'],
+        borderColor:['#00D4FF','#7C3AED','#10B981'],
+        borderWidth:2, hoverOffset:8 }]
+    },
+    options:{
+      responsive:false, maintainAspectRatio:false,
+      cutout:'70%',
+      plugins:{
+        legend:{ position:'bottom', labels:{ color:'#94A3B8', font:{size:11}, boxWidth:12 } },
+        tooltip:{ backgroundColor:'rgba(13,21,38,0.95)', borderColor:'rgba(0,212,255,0.2)', borderWidth:1,
+          titleColor:'#E2E8F0', bodyColor:'#94A3B8' }
+      },
+      animation:{ duration:1200, easing:'easeInOutCubic' }
+    }
+  });
+  animateCounter('donutVal', 0, 344.8, 1400, 1);
+}
+
+// ══════════════════════════════════════
+// ALARM DATA
+// ══════════════════════════════════════
+const alarmData = [
+  { level:'critical', desc:'UPS Eaton 9PX — Charge 82% (seuil 80%)', equip:'UPS @10', time:'Il y a 2 min' },
+  { level:'warning', desc:'CRAC salle IT 2 — T° départ 24.8°C', equip:'CRAC #4 @05', time:'Il y a 8 min' },
+  { level:'warning', desc:'Chiller #2 — Pression condenseur haute', equip:'Trane CGAX #2 @13', time:'Il y a 22 min' },
+  { level:'info', desc:'Free-cooling activé — T_ext = 9.2°C', equip:'Chillers @12-13', time:'Il y a 35 min' },
+  { level:'info', desc:'Groupe électrogène — Test hebdomadaire OK', equip:'GE SDMO @11', time:'Il y a 1h 12min' },
+  { level:'info', desc:'CTA — Filtre F7 — ΔP 180 Pa (seuil 200 Pa)', equip:'CTA Aldes @20', time:'Il y a 2h 04min' },
+  { level:'info', desc:'Compt. énergie — Reset journalier 00:00', equip:'M-Bus @40', time:'Il y a 5h 30min' },
+  { level:'warning', desc:'Salle IT 1 — Humidité relative 38% (seuil 40%)', equip:'CRAC #1 @01', time:'Il y a 6h' },
+  { level:'info', desc:'Batteries — Test autonomie OK — 21 min 45s', equip:'VRLA @10', time:'Hier 22:15' },
+  { level:'info', desc:'GTB — Synchronisation BACnet/IP réussie', equip:'Supervision @L3', time:'Hier 18:00' },
+];
+
+function renderAlarmTimeline() {
+  const tl = document.getElementById('alarmTimeline');
+  if (!tl) return;
+  tl.innerHTML = '';
+  const filtered = alarmFilter === 'all' ? alarmData : alarmData.filter(a => a.level === alarmFilter);
+  filtered.forEach(a => {
+    const col = a.level === 'critical' ? 'var(--red)' : a.level === 'warning' ? 'var(--amber)' : 'var(--cyan)';
+    const div = document.createElement('div');
+    div.className = `alarm-item ${a.level}`;
+    div.innerHTML = `
+      <span class="alarm-dot" style="background:${col}"></span>
+      <div class="alarm-info">
+        <div class="alarm-desc">${a.desc}</div>
+        <div class="alarm-meta">${a.time}</div>
+        <div class="alarm-equip">${a.equip}</div>
+      </div>`;
+    tl.appendChild(div);
+  });
+}
+
+function filterAlarms(f, btn) {
+  alarmFilter = f;
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderAlarmTimeline();
+}
+
+// Full alarm list tab6
+const fullAlarms = [
+  { level:'critical', title:'UPS Surchargé', desc:'Eaton 9PX — Charge 82% (seuil nominal 80%). Scénario A actif. Vérification périmètre CRAC recommandée.', equip:'UPS @10 — Modbus RTU', time:'14:32:07', acked:false },
+  { level:'warning', title:'CRAC T° haute', desc:'CRAC #4 salle IT 2 — Température départ 24.8°C. Consigne max 24°C. CRAC #5 en attente d\'activation.', equip:'CRAC @05 — Modbus RTU', time:'14:26:18', acked:false },
+  { level:'warning', title:'Chiller — Pression condenseur', desc:'Trane CGAX #2 — Pression haute condenseur 18.2 bar (seuil 18 bar). COP estimé 3.05 (nominal 3.2).', equip:'Chiller @13 — Modbus RTU', time:'14:12:44', acked:false },
+  { level:'info', title:'Free-cooling activé', desc:'T_ext = 9.2°C < 12°C → Vanne by-pass free-cooling ouverte 100%. Économie estimée 42 kWh/h.', equip:'Chillers @12-13', time:'13:48:00', acked:true },
+  { level:'info', title:'Test GE hebdomadaire', desc:'Test automatique groupe électrogène SDMO J450K réussi. Démarrage en 4.2s. Puissance mesurée 18 kW à vide.', equip:'GE @11', time:'12:00:00', acked:true },
+  { level:'info', title:'Filtre CTA — ΔP approche seuil', desc:'CTA Aldes DFE Connect — Filtre F7 ΔP = 180 Pa (seuil alarme 200 Pa). Maintenance préventive recommandée.', equip:'CTA @20', time:'10:14:22', acked:true },
+  { level:'warning', title:'Humidité HR basse', desc:'Salle IT 1 — HR = 38% en dessous du seuil bas 40%. Humidificateur CRAC #1 en cours d\'activation.', equip:'CRAC @01', time:'08:22:05', acked:true },
+  { level:'info', title:'Reset compteurs journaliers', desc:'Remise à zéro automatique des compteurs M-Bus (énergie journalière). Données archivées en historique 30j.', equip:'M-Bus @40-48', time:'00:00:00', acked:true },
+];
+
+function renderFullAlarms() {
+  const list = document.getElementById('alarmListFull');
+  if (!list) return;
+  list.innerHTML = '';
+  fullAlarms.forEach((a, i) => {
+    const col = a.level === 'critical' ? 'var(--red)' : a.level === 'warning' ? 'var(--amber)' : 'var(--cyan)';
+    const div = document.createElement('div');
+    div.className = `alarm-full-item ${a.level}`;
+    div.innerHTML = `
+      <span class="alarm-bell">${a.level==='critical'?'🔔':a.level==='warning'?'⚠️':'ℹ️'}</span>
+      <div style="flex:1">
+        <div style="font-size:13px;font-weight:600;margin-bottom:4px;">${a.title}</div>
+        <div style="font-size:11px;color:var(--text3);line-height:1.5;">${a.desc}</div>
+        <div style="margin-top:6px;display:flex;gap:16px;">
+          <span style="font-size:10px;color:var(--text2);font-family:var(--mono);">🕐 ${a.time}</span>
+          <span style="font-size:10px;color:var(--text2);">📡 ${a.equip}</span>
+        </div>
+      </div>
+      <button class="ack-btn ${a.acked?'acked':''}" onclick="ackAlarm(${i},this)">${a.acked?'✓ Acquitté':'Acquitter'}</button>`;
+    list.appendChild(div);
+  });
+  updateAlarmCounts();
+}
+
+function ackAlarm(i, btn) {
+  if (fullAlarms[i].acked) return;
+  showModal('Acquitter l\'alarme', `Confirmer l\'acquittement de : "${fullAlarms[i].title}" ?`, () => {
+    fullAlarms[i].acked = true;
+    btn.textContent = '✓ Acquitté'; btn.classList.add('acked');
+    showToast('info', '✓ Alarme acquittée', fullAlarms[i].title);
+    updateAlarmCounts();
+  });
+}
+
+function updateAlarmCounts() {
+  const crit = fullAlarms.filter(a => a.level==='critical' && !a.acked).length;
+  const warn = fullAlarms.filter(a => a.level==='warning' && !a.acked).length;
+  const info = fullAlarms.filter(a => a.level==='info' && !a.acked).length;
+  const critEl = document.getElementById('critCount');
+  if(critEl) { critEl.textContent = crit; critEl.className = 'alarm-counter-val text-red' + (crit>0?' pulse-red':''); }
+  const wEl = document.getElementById('warnCount');
+  if(wEl) wEl.textContent = warn;
+  const iEl = document.getElementById('infoCount');
+  if(iEl) iEl.textContent = info;
+  document.getElementById('alarmBadge').textContent = crit + warn;
+}
+
+// ══════════════════════════════════════
+// TOAST
+// ══════════════════════════════════════
+function showToast(level, title, msg) {
+  const container = document.getElementById('toastContainer');
+  const div = document.createElement('div');
+  div.className = `toast ${level}`;
+  div.innerHTML = `
+    <span class="toast-icon">${level==='critical'?'🚨':level==='warning'?'⚠️':level==='info'?'ℹ️':'✓'}</span>
+    <div><div class="toast-title">${title}</div><div class="toast-msg">${msg}</div></div>`;
+  container.appendChild(div);
+  setTimeout(() => { div.classList.add('fade-out'); setTimeout(() => div.remove(), 400); }, 4500);
+}
+
+// ══════════════════════════════════════
+// MODAL
+// ══════════════════════════════════════
+let modalCallback = null;
+function showModal(title, msg, cb) {
+  document.getElementById('modalTitle').textContent = '⚠ ' + title;
+  document.getElementById('modalMsg').textContent = msg;
+  modalCallback = cb;
+  document.getElementById('modalOverlay').classList.add('open');
+  document.getElementById('modalConfirm').onclick = () => { if(modalCallback) modalCallback(); closeModal(); };
+}
+function closeModal() { document.getElementById('modalOverlay').classList.remove('open'); }
+
+// ══════════════════════════════════════
+// 3D BUILDING
+// ══════════════════════════════════════
+const rooms = {
+  rdc: [
+    { name:'Baie Serveurs #1', color:'#00D4FF', status:'ok', x:0, y:0, w:120, h:100, d:40, points:12, flash:true },
+    { name:'Baie Serveurs #2', color:'#00B8D9', status:'ok', x:130, y:0, w:120, h:100, d:40, points:12, flash:true },
+    { name:'Local UPS', color:'#F59E0B', status:'warn', x:260, y:0, w:80, h:80, d:35, points:27 },
+    { name:'Local Batteries', color:'#7C3AED', status:'ok', x:350, y:0, w:70, h:80, d:35, points:12 },
+    { name:'Transfo HTA', color:'#475569', status:'ok', x:0, y:110, w:70, h:70, d:30, points:8 },
+    { name:'TGBT + ATS', color:'#334155', status:'ok', x:80, y:110, w:70, h:60, d:30, points:6 },
+    { name:'Sous-station CVC', color:'#1E3A5F', status:'ok', x:160, y:110, w:80, h:60, d:30, points:10 },
+    { name:'Local CTA', color:'#1E3A5F', status:'ok', x:250, y:110, w:80, h:70, d:30, points:39 },
+    { name:'Accueil Sécurité', color:'#1E293B', status:'ok', x:340, y:110, w:70, h:55, d:25, points:8 },
+    { name:'Maintenance', color:'#1E293B', status:'ok', x:0, y:190, w:100, h:60, d:25, points:4 },
+    { name:'Stockage', color:'#1E293B', status:'ok', x:110, y:190, w:120, h:60, d:25, points:4 },
+  ],
+  r1: [
+    { name:'Open-space 120m²', color:'#10B981', status:'ok', x:0, y:0, w:160, h:120, d:40, points:22 },
+    { name:'Bureau 1', color:'#1E4D8C', status:'ok', x:170, y:0, w:80, h:80, d:35, points:14 },
+    { name:'Bureau 2', color:'#1E4D8C', status:'ok', x:260, y:0, w:80, h:80, d:35, points:14 },
+    { name:'Bureau 3', color:'#1E3A7C', status:'ok', x:350, y:0, w:80, h:80, d:35, points:14 },
+    { name:'Bureau 4', color:'#1E3A7C', status:'ok', x:170, y:90, w:80, h:80, d:35, points:14 },
+    { name:'Salle Réunion A', color:'#1E3A5F', status:'warn', x:260, y:90, w:80, h:80, d:35, points:14 },
+    { name:'Salle Réunion B', color:'#1E3A5F', status:'ok', x:350, y:90, w:80, h:80, d:35, points:14 },
+    { name:'Réfectoire 110m²', color:'#134E4A', status:'ok', x:0, y:130, w:150, h:110, d:40, points:18 },
+    { name:'Salle GTB', color:'#0F172A', status:'ok', x:160, y:180, w:70, h:60, d:30, points:12 },
+  ],
+  roof: [
+    { name:'Chiller Trane #1', color:'#1E3A5F', status:'ok', x:50, y:40, w:130, h:90, d:50, fan:true },
+    { name:'Chiller Trane #2', color:'#1E3A5F', status:'ok', x:200, y:40, w:130, h:90, d:50, fan:true },
+    { name:'Toiture technique', color:'#0F172A', status:'ok', x:0, y:0, w:420, h:220, d:15, points:0 },
+  ]
+};
+
+const roomGTBPoints = {
+  'Baie Serveurs #1': [
+    {type:'AI', name:'T° avant baie 1-1', val:'21.8°C'},{type:'AI', name:'T° avant baie 1-2', val:'22.1°C'},
+    {type:'AI', name:'T° arrière baie 1-1', val:'29.4°C'},{type:'AI', name:'T° arrière baie 1-2', val:'30.1°C'},
+    {type:'AI', name:'Débit CRAC #1', val:'3 200 m³/h'},{type:'DI', name:'CRAC #1 — Marche', val:'ON'},
+    {type:'DI', name:'CRAC #2 — Marche', val:'ON'},{type:'DI', name:'CRAC #3 secours', val:'STAND-BY'},
+    {type:'AI', name:'HR Salle 1', val:'42%'},{type:'AO', name:'Consigne T°', val:'22.0°C'},
+    {type:'DO', name:'Alarme T° haute', val:'OFF'},{type:'DI', name:'Détect. fumée', val:'OK'},
+  ],
+  'Local UPS': [
+    {type:'AI', name:'Tension entrée', val:'399 V'},{type:'AI', name:'Tension sortie', val:'400 V'},
+    {type:'AI', name:'Charge UPS', val:'82%'},{type:'AI', name:'T° UPS', val:'32.4°C'},
+    {type:'DI', name:'Bypass statique', val:'OFF'},{type:'DI', name:'Alarme surcharge', val:'ON ⚠'},
+    {type:'AI', name:'Fréquence sortie', val:'50.0 Hz'},{type:'DI', name:'Alimentation bat.', val:'OFF'},
+    {type:'AI', name:'Autonomie estimée', val:'20 min'},{type:'DO', name:'Report alarme GTB', val:'ACTIF'},
+  ],
+  'Chiller Trane #1': [
+    {type:'AI', name:'T° départ eau froide', val:'7.2°C'},{type:'AI', name:'T° retour eau froide', val:'12.6°C'},
+    {type:'AI', name:'Pression condenseur', val:'17.4 bar'},{type:'AI', name:'COP mesuré', val:'3.18'},
+    {type:'DI', name:'État marche', val:'ON'},{type:'DI', name:'Mode free-cooling', val:'ACTIF'},
+    {type:'AO', name:'Consigne départ', val:'7.0°C'},{type:'DO', name:'Vanne by-pass FC', val:'100%'},
+  ]
+};
+
+// Tooltip data per room name
+const roomTooltipData = {
+  'Baie Serveurs #1':  { icon:'🖥', surface:'50 m²', rows:[['Baies IT','2×8 (16 total)'],['Puissance','5 kW/baie → 80 kW'],['CRAC','3 unités N+1'],['Faux-plancher','1 200×600 mm'],['T° consigne','21–24°C / 40–55% HR'],['Points GTB','12 points']] },
+  'Baie Serveurs #2':  { icon:'🖥', surface:'50 m²', rows:[['Baies IT','2×8 (16 total)'],['Puissance','5 kW/baie → 80 kW'],['CRAC','3 unités N+1'],['Faux-plancher','1 200×600 mm'],['T° consigne','21–24°C / 40–55% HR'],['Points GTB','12 points']] },
+  'Local UPS':         { icon:'⚡', surface:'30 m²', rows:[['UPS','Eaton 9PX 250 kVA ⚠'],['Charge actuelle','82% (seuil 80%)'],['Rendement','94–96% (VFI)'],['Protocole','Modbus RTU @10'],['Points GTB','27 points'],['Statut','ALERTE']] },
+  'Local Batteries':   { icon:'🔋', surface:'25 m²', rows:[['Type','VRLA 48V/100Ah'],['Blocs','20 (4 strings × 5)'],['Autonomie','20 min @ charge max'],['Énergie','~89.5 kWh installés'],['Sécurité','Sonde H₂ ATEX — seuil 1%'],['Points GTB','12 points']] },
+  'Transfo HTA':       { icon:'🔌', surface:'20 m²', rows:[['Modèle','Schneider Trihal 400 kVA'],['Tension','20 kV / 400 V — Dyn11'],['Type','Résine époxy moulée, sans huile'],['Couplage','Dyn11'],['Puissance souscrite','≈344 kVA'],['Points GTB','8 points']] },
+  'TGBT + ATS':        { icon:'⚙', surface:'15 m²', rows:[['Équipement','TGBT + Inverseur ATS'],['Temps transfert','< 10 s (ATS auto)'],['Source prioritaire','Réseau Enedis'],['Source secours','GE SDMO 450 kVA'],['Points GTB','6 points']] },
+  'Sous-station CVC':  { icon:'🌊', surface:'15 m²', rows:[['Échangeur','IT → Tertiaire'],['Récupération','160 kW chaleur fatale'],['Utilisation','Chauffage R+1'],['PUE impact','Contribution → 1.39'],['Points GTB','10 points']] },
+  'Local CTA':         { icon:'💨', surface:'20 m²', rows:[['Modèle','Aldes DFE Connect'],['Débit','6 000 m³/h double flux'],['Récupérateur','η > 80%'],['Filtres','G4 + F7'],['Protocole','Modbus RTU @20'],['Points GTB','39 points']] },
+  'Accueil Sécurité':  { icon:'🛡', surface:'20 m²', rows:[['Contrôle accès','RFID 2 niveaux'],['CCTV','Caméra 2 MP intérieure'],['SSI','Détecteur optique'],['Points GTB','8 points']] },
+  'Maintenance':       { icon:'🔧', surface:'45 m²', rows:[['Usage','Atelier intervention'],['Stockage pièces','Consommables CVC/IT'],['Points GTB','4 points']] },
+  'Stockage':          { icon:'📦', surface:'100 m²', rows:[['Usage','Stockage matériel'],['Température','Hors-gel > 5°C'],['Points GTB','4 points']] },
+  'Open-space 120m²':  { icon:'🏢', surface:'120 m²', rows:[['Occupants','12 personnes'],['CVC','VCV 2 tubes + VAV'],['CO₂','Sonde < 1 000 ppm'],['T° consigne','19–24°C'],['Points GTB','22 points']] },
+  'Bureau 1':          { icon:'💼', surface:'30 m²', rows:[['CVC','VCV individuel 2 fils'],['Commande','Thermostat local'],['Points GTB','14 points']] },
+  'Bureau 2':          { icon:'💼', surface:'30 m²', rows:[['CVC','VCV individuel 2 fils'],['Commande','Thermostat local'],['Points GTB','14 points']] },
+  'Bureau 3':          { icon:'💼', surface:'30 m²', rows:[['CVC','VCV individuel 2 fils'],['Commande','Thermostat local'],['Points GTB','14 points']] },
+  'Bureau 4':          { icon:'💼', surface:'30 m²', rows:[['CVC','VCV individuel 2 fils'],['Commande','Thermostat local'],['Points GTB','14 points']] },
+  'Salle Réunion A':   { icon:'👥', surface:'20 m²', rows:[['CVC','VAV + sonde CO₂'],['Statut','⚠ CO₂ élevé détecté'],['Préchauffage','30 min avant réunion'],['Points GTB','14 points']] },
+  'Salle Réunion B':   { icon:'👥', surface:'30 m²', rows:[['CVC','VAV + sonde CO₂'],['CO₂','< 1 000 ppm — OK'],['Préchauffage','30 min avant réunion'],['Points GTB','14 points']] },
+  'Réfectoire 110m²':  { icon:'🍽', surface:'110 m²', rows:[['Usage','Réfectoire + salle pause'],['CVC','Extraction dédiée'],['T° consigne','19–22°C'],['Points GTB','18 points']] },
+  'Salle GTB':         { icon:'🖥', surface:'15 m²', rows:[['Équipement','PC supervision BACnet/IP'],['Protocoles','BACnet/IP + Modbus RTU'],['Points supervisés','~590 points'],['Niveau','3 — Supervision'],['Points GTB','12 points']] },
+  'Chiller Trane #1':  { icon:'❄', surface:'Toiture', rows:[['Modèle','Trane CGAX 140 kW'],['COP nominal','≥ 3.2'],['COP actuel','3.18'],['Mode','Free-cooling ACTIF'],['T° départ EG','7.2°C'],['Fluide','Eau glacée 7/12°C']] },
+  'Chiller Trane #2':  { icon:'❄', surface:'Toiture', rows:[['Modèle','Trane CGAX 140 kW'],['COP nominal','≥ 3.2'],['Statut','⚠ Pression haute'],['Pression cond.','18.2 bar (seuil 18)'],['Configuration','N+1 avec #1'],['Fluide','Eau glacée 7/12°C']] },
+  'Toiture technique': { icon:'🏗', surface:'Toiture', rows:[['Chillers','2 × Trane CGAX 140 kW'],['GE','SDMO J450K 450 kVA (ext.)'],['CTA','Alimentation/rejet air'],['Accès','Zone maintenance']] },
+};
+
+function buildIsoRoom(room, floorOffset=0) {
+  const size = 0.55;
+  const W = room.w * size, H = room.h * size, D = room.d * size;
+  const x = room.x * size, y = room.y * size;
+  const col = room.color;
+  const darker = shadeColor(col, -30), darkest = shadeColor(col, -50);
+
+  const div = document.createElement('div');
+  div.className = 'iso-room';
+  div.style.cssText = `left:${x}px; top:${y - floorOffset}px; width:${W}px; height:${H}px;`;
+
+  // Top face
+  const top = document.createElement('div');
+  top.className = 'room-face room-face-top';
+  top.style.cssText = `
+    width:${W}px; height:${H}px; background:${col};
+    transform:translateZ(${D}px);
+    position:absolute; top:0; left:0; overflow:hidden;
+  `;
+
+  // Front face
+  const front = document.createElement('div');
+  front.style.cssText = `
+    width:${W}px; height:${D}px; background:${darker};
+    position:absolute; top:${H}px; left:0;
+    transform-origin: top center;
+    transform: rotateX(-90deg) translateZ(0);
+  `;
+
+  // Right face
+  const right = document.createElement('div');
+  right.style.cssText = `
+    width:${D}px; height:${H}px; background:${darkest};
+    position:absolute; top:0; left:${W}px;
+    transform-origin: left center;
+    transform: rotateY(90deg) translateZ(0);
+  `;
+
+  div.appendChild(top);
+  div.appendChild(front);
+  div.appendChild(right);
+
+  // ── ROOM LABEL visible on top face ──────────────────
+  const labelEl = document.createElement('div');
+  labelEl.className = 'room-label';
+  // Shorten long names for small rooms
+  const shortName = room.name.length > 14 && W < 60 ? room.name.split(' ').slice(0,2).join(' ') : room.name;
+  labelEl.textContent = shortName;
+  // Status color dot before label
+  const statusDot = room.status === 'ok' ? '#10B981' : room.status === 'warn' ? '#F59E0B' : '#EF4444';
+  labelEl.style.borderLeftColor = statusDot;
+  top.appendChild(labelEl);
+
+  // Flash LEDs for server rooms
+  if (room.flash) {
+    for (let i=0; i<6; i++) {
+      const led = document.createElement('div');
+      led.style.cssText = `
+        position:absolute; width:4px; height:4px; border-radius:50%;
+        background:${i%2===0?'#00D4FF':'#10B981'};
+        top:${5+Math.floor(i/2)*12}px; left:${5+(i%2)*10}px;
+        box-shadow: 0 0 6px ${i%2===0?'#00D4FF':'#10B981'};
+        animation: statusPulse ${1+i*0.3}s ease infinite;
+        z-index:2;
+      `;
+      top.appendChild(led);
+    }
+  }
+
+  // Fan for chillers
+  if (room.fan) {
+    const fanSvg = `<svg width="40" height="40" viewBox="0 0 40 40" style="position:absolute;top:40%;left:50%;transform:translate(-50%,-50%);animation:fanSpin 1s linear infinite;transform-origin:20px 20px;">
+      <circle cx="20" cy="20" r="18" fill="rgba(0,0,0,0.3)" stroke="rgba(0,212,255,0.3)" stroke-width="1"/>
+      <path d="M20 20 Q25 10 15 8 Q10 15 20 20Z" fill="#00D4FF" opacity="0.7"/>
+      <path d="M20 20 Q30 18 32 28 Q25 32 20 20Z" fill="#00D4FF" opacity="0.7"/>
+      <path d="M20 20 Q12 28 8 20 Q14 14 20 20Z" fill="#00D4FF" opacity="0.7"/>
+      <circle cx="20" cy="20" r="4" fill="#0D1526" stroke="#00D4FF" stroke-width="1"/>
+    </svg>`;
+    top.innerHTML += fanSvg;
+  }
+
+  // ── HOVER TOOLTIP ──────────────────────────────────
+  div.addEventListener('mouseenter', (e) => showIsoTooltip(e, room));
+  div.addEventListener('mousemove', (e) => moveIsoTooltip(e));
+  div.addEventListener('mouseleave', () => hideIsoTooltip());
+
+  div.addEventListener('click', () => showRoomDetail(room));
+
+  return div;
+}
+
+// Tooltip helpers
+function showIsoTooltip(e, room) {
+  const tooltip = document.getElementById('isoTooltip');
+  const inner = document.getElementById('isoTooltipInner');
+  const tdata = roomTooltipData[room.name];
+  const statusColor = room.status === 'ok' ? '#10B981' : room.status === 'warn' ? '#F59E0B' : '#EF4444';
+  const statusLabel = room.status === 'ok' ? '✓ NOMINAL' : room.status === 'warn' ? '⚠ ALERTE' : '✕ ALARME';
+  const statusBg = room.status === 'ok' ? 'rgba(16,185,129,0.15)' : room.status === 'warn' ? 'rgba(245,158,11,0.15)' : 'rgba(239,68,68,0.15)';
+
+  let html = `<div class="iso-tooltip-title">
+    <span>${tdata ? tdata.icon : '📋'}</span>
+    <span>${room.name}</span>
+  </div>`;
+
+  if (tdata) {
+    if (tdata.surface) {
+      html += `<div class="iso-tooltip-row"><span>Surface</span><span>${tdata.surface}</span></div>`;
+    }
+    tdata.rows.forEach(([k,v]) => {
+      html += `<div class="iso-tooltip-row"><span>${k}</span><span>${v}</span></div>`;
+    });
+  } else {
+    html += `<div class="iso-tooltip-row"><span>Points GTB</span><span>${room.points || 0}</span></div>`;
+  }
+
+  html += `<div style="margin-top:8px;">
+    <span class="iso-tooltip-status" style="background:${statusBg};color:${statusColor};">${statusLabel}</span>
+    <span style="font-size:9px;color:#64748B;margin-left:8px;">Clic → détails complets</span>
+  </div>`;
+
+  inner.innerHTML = html;
+  tooltip.classList.add('visible');
+  moveIsoTooltip(e);
+}
+
+function moveIsoTooltip(e) {
+  const tooltip = document.getElementById('isoTooltip');
+  const vw = window.innerWidth, vh = window.innerHeight;
+  let tx = e.clientX + 18, ty = e.clientY - 20;
+  // Prevent overflow right
+  const tw = 260;
+  if (tx + tw > vw - 10) tx = e.clientX - tw - 18;
+  if (ty + 280 > vh - 10) ty = e.clientY - 280;
+  tooltip.style.left = tx + 'px';
+  tooltip.style.top = ty + 'px';
+}
+
+function hideIsoTooltip() {
+  document.getElementById('isoTooltip').classList.remove('visible');
+}
+
+function shadeColor(color, percent) {
+  if (!color.startsWith('#')) return color;
+  let R = parseInt(color.substring(1,3),16);
+  let G = parseInt(color.substring(3,5),16);
+  let B = parseInt(color.substring(5,7),16);
+  R = Math.min(255, Math.max(0, R + percent));
+  G = Math.min(255, Math.max(0, G + percent));
+  B = Math.min(255, Math.max(0, B + percent));
+  return '#' + [R,G,B].map(v => v.toString(16).padStart(2,'0')).join('');
+}
+
+function buildScene(floor) {
+  const scene = document.getElementById('isoScene');
+  scene.innerHTML = '';
+  const container = document.createElement('div');
+  container.className = 'building-container';
+  if (isRotating) container.classList.add('rotate-anim');
+  container.id = 'buildingContainer';
+  container.style.cssText = 'transform-style:preserve-3d; position:relative; width:440px; height:280px;';
+
+  const data = rooms[floor];
+  data.forEach(room => {
+    const el = buildIsoRoom(room);
+    container.appendChild(el);
+  });
+
+  scene.appendChild(container);
+}
+
+function selectFloor(floor, btn) {
+  selectedFloor = floor;
+  document.querySelectorAll('.floor-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  buildScene(floor);
+}
+
+function toggleRotate() {
+  isRotating = !isRotating;
+  const container = document.getElementById('buildingContainer');
+  if (container) container.classList.toggle('rotate-anim', isRotating);
+  document.getElementById('rotateBtn').textContent = isRotating ? '⏹ Stop rotation' : '⟳ Rotation Auto';
+}
+
+function showRoomDetail(room) {
+  const panel = document.getElementById('roomDetailPanel');
+  const content = document.getElementById('roomDetailContent');
+  const points = roomGTBPoints[room.name] || null;
+  const statusColor = room.status === 'ok' ? 'var(--green)' : room.status === 'warn' ? 'var(--amber)' : 'var(--red)';
+  const statusLabel = room.status === 'ok' ? 'NOMINAL' : room.status === 'warn' ? 'ALERTE' : 'ALARME';
+
+  let html = `
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px;padding-bottom:12px;border-bottom:1px solid var(--border);">
+      <div style="width:10px;height:10px;border-radius:50%;background:${statusColor};box-shadow:0 0 8px ${statusColor};"></div>
+      <div>
+        <div style="font-size:13px;font-weight:600;color:var(--text);">${room.name}</div>
+        <div style="font-size:10px;color:${statusColor};font-weight:600;letter-spacing:0.08em;">${statusLabel}</div>
+      </div>
+    </div>
+    <div style="font-size:11px;color:var(--text2);margin-bottom:12px;">Points GTB : <strong style="color:var(--cyan)">${room.points||0}</strong></div>`;
+
+  if (points) {
+    points.forEach(p => {
+      const tCol = p.type==='DI'?'var(--cyan)':p.type==='DO'?'#a78bfa':p.type==='AI'?'var(--green)':'var(--amber)';
+      html += `<div class="gtb-point-row">
+        <span class="gtb-point-type type-${p.type.toLowerCase()}">${p.type}</span>
+        <span style="font-size:11px;flex:1;margin:0 8px;color:var(--text3);">${p.name}</span>
+        <span class="gtb-point-val" style="color:${tCol}">${p.val}</span>
+      </div>`;
+    });
+  } else if (room.fan) {
+    html += `<div class="gtb-point-row"><span class="gtb-point-type type-ai">AI</span><span style="font-size:11px;flex:1;margin:0 8px;color:var(--text3);">T° départ eau glacée</span><span class="gtb-point-val text-cyan">7.2°C</span></div>`;
+    html += `<div class="gtb-point-row"><span class="gtb-point-type type-ai">AI</span><span style="font-size:11px;flex:1;margin:0 8px;color:var(--text3);">COP mesuré</span><span class="gtb-point-val text-green">3.18</span></div>`;
+    html += `<div class="gtb-point-row"><span class="gtb-point-type type-di">DI</span><span style="font-size:11px;flex:1;margin:0 8px;color:var(--text3);">Free-cooling actif</span><span class="gtb-point-val text-green">OUI</span></div>`;
+  } else {
+    html += `<div style="font-size:11px;color:var(--text2);font-style:italic;">Détails non disponibles pour cette salle.</div>`;
+  }
+
+  content.innerHTML = html;
+}
+
+// ══════════════════════════════════════
+// SUPERVISION TREE
+// ══════════════════════════════════════
+const treeData = [
+  {
+    group:'🏢 RdC — Pôle IT & Technique', open:true, children:[
+      { name:'CRAC Salle IT #1', icon:'❄', status:'ok', equip:'crac1' },
+      { name:'CRAC Salle IT #2', icon:'❄', status:'ok', equip:'crac2' },
+      { name:'CRAC Salle IT #3 (N+1)', icon:'❄', status:'standby', equip:'crac3' },
+      { name:'Salle Baies IT #2', icon:'🖥', status:'ok', equip:'baie2' },
+      { name:'UPS Eaton 9PX', icon:'⚡', status:'warn', equip:'ups' },
+      { name:'Batteries VRLA 48V', icon:'🔋', status:'ok', equip:'bat' },
+      { name:'Chiller Trane #1', icon:'🌊', status:'ok', equip:'chill1' },
+      { name:'Chiller Trane #2', icon:'🌊', status:'warn', equip:'chill2' },
+      { name:'GE SDMO J450K', icon:'⛽', status:'ok', equip:'ge' },
+    ]
+  },
+  {
+    group:'🏗 R+1 — Pôle Tertiaire', open:false, children:[
+      { name:'CTA Aldes DFE', icon:'💨', status:'ok', equip:'cta' },
+      { name:'Open-space VCV', icon:'🌡', status:'ok', equip:'os' },
+      { name:'Bureaux ×4', icon:'🏢', status:'ok', equip:'bureaux' },
+      { name:'Salles Réunion ×5', icon:'👥', status:'warn', equip:'reunion' },
+    ]
+  }
+];
+
+const equipData = {
+  ups: {
+    name:'UPS Eaton 9PX 250 kVA', icon:'⚡', status:'warn',
+    points:[
+      {type:'AI', name:'Tension entrée L1-L2-L3', val:'399 V'},{type:'AI', name:'Tension sortie', val:'400 V'},
+      {type:'AI', name:'Charge UPS', val:'82% ⚠'},{type:'AI', name:'Température interne', val:'32.4°C'},
+      {type:'AI', name:'Fréquence sortie', val:'50.0 Hz'},{type:'AI', name:'Autonomie batteries', val:'20 min'},
+      {type:'DI', name:'Mode bypass statique', val:'OFF'},{type:'DI', name:'Alarme surcharge', val:'ACTIF ⚠'},
+      {type:'DI', name:'Défaut batterie', val:'OFF'},{type:'DI', name:'Contenu batterie', val:'100%'},
+      {type:'AI', name:'Cos φ entrée', val:'0.91'},{type:'DI', name:'Alarme générale', val:'ACTIF'},
+      {type:'AO', name:'Consigne fréquence', val:'50.0 Hz'},{type:'DO', name:'Report alarme TGBT', val:'ACTIF'},
+      {type:'DI', name:'Alimentation par batteries', val:'OFF'},{type:'AI', name:'Courant entrée', val:'386 A'},
+      {type:'AI', name:'Puissance active', val:'204 kW'},{type:'DO', name:'Arrêt d\'urgence EPO', val:'OFF'},
+    ]
+  },
+  crac1: {
+    name:'CRAC Salle IT 1 — Unité #1', icon:'❄', status:'ok',
+    points:[
+      {type:'AI', name:'T° reprise air', val:'28.6°C'},{type:'AI', name:'T° soufflage', val:'14.2°C'},
+      {type:'AI', name:'HR reprise', val:'42%'},{type:'AI', name:'Débit air', val:'3 200 m³/h'},
+      {type:'DI', name:'État marche', val:'ON'},{type:'DI', name:'Alarme T° haute', val:'OFF'},
+      {type:'AO', name:'Consigne T° soufflage', val:'14.0°C'},{type:'DO', name:'Démarrage/Arrêt', val:'MARCHE'},
+      {type:'AI', name:'Puissance frigorifique', val:'31.2 kW'},{type:'DI', name:'Filtre encrassé', val:'OFF'},
+      {type:'AI', name:'Pression filtre', val:'45 Pa'},{type:'DI', name:'Alarme générale', val:'OFF'},
+    ]
+  },
+  chill1: {
+    name:'Chiller Trane CGAX #1 — 140 kW', icon:'🌊', status:'ok',
+    points:[
+      {type:'AI', name:'T° départ eau glacée', val:'7.2°C'},{type:'AI', name:'T° retour eau glacée', val:'12.5°C'},
+      {type:'AI', name:'Puissance frigorifique', val:'131 kW'},{type:'AI', name:'COP actuel', val:'3.18'},
+      {type:'DI', name:'État marche', val:'ON'},{type:'DI', name:'Mode free-cooling', val:'ACTIF'},
+      {type:'AI', name:'Pression condenseur', val:'17.4 bar'},{type:'AO', name:'Consigne départ EG', val:'7.0°C'},
+      {type:'DI', name:'Défaut compresseur', val:'OFF'},{type:'DO', name:'Vanne by-pass FC', val:'100%'},
+    ]
+  },
+  ge: {
+    name:'Groupe Électrogène SDMO J450K 450 kVA', icon:'⛽', status:'ok',
+    points:[
+      {type:'DI', name:'État moteur', val:'ARRÊT'},{type:'AI', name:'Niveau carburant', val:'87%'},
+      {type:'AI', name:'T° liquide refroidissement', val:'28.4°C'},{type:'AI', name:'Tension U1-U2-U3', val:'0 V'},
+      {type:'DI', name:'ATS — Position', val:'RÉSEAU'},{type:'DI', name:'Alarme basse pression huile', val:'OFF'},
+      {type:'AI', name:'Heures de fonctionnement', val:'243 h'},{type:'DI', name:'Défaut démarrage', val:'OFF'},
+      {type:'DO', name:'Ordre démarrage ATS', val:'OFF'},{type:'AI', name:'Autonomie carburant', val:'≈8h'},
+    ]
+  },
+  cta: {
+    name:'CTA Aldes DFE Connect 6 000 m³/h', icon:'💨', status:'ok',
+    points:[
+      {type:'AI', name:'T° air soufflé', val:'19.4°C'},{type:'AI', name:'T° air extrait', val:'22.1°C'},
+      {type:'AI', name:'T° air extérieur', val:'9.2°C'},{type:'AI', name:'Débit soufflage', val:'5 820 m³/h'},
+      {type:'AI', name:'ΔP filtre G4', val:'62 Pa'},{type:'AI', name:'ΔP filtre F7', val:'180 Pa ⚠'},
+      {type:'AI', name:'Rendement récup.', val:'82%'},{type:'DI', name:'Ventilateur soufflage', val:'ON'},
+      {type:'DI', name:'Ventilateur extraction', val:'ON'},{type:'AO', name:'Consigne T° soufflage', val:'19.0°C'},
+      {type:'DI', name:'Bypass récupérateur', val:'OFF'},{type:'DO', name:'Alarme filtre colmaté', val:'OFF'},
+    ]
+  }
+};
+
+function renderTree() {
+  const panel = document.getElementById('treePanel');
+  if (!panel) return;
+  panel.innerHTML = '<div style="font-size:11px;color:var(--text2);letter-spacing:0.1em;text-transform:uppercase;font-weight:600;margin-bottom:14px;">Équipements</div>';
+  treeData.forEach((section, si) => {
+    const secDiv = document.createElement('div');
+    secDiv.className = 'tree-section';
+    const grp = document.createElement('div');
+    grp.className = 'tree-group' + (section.open ? ' open' : '');
+    grp.innerHTML = `<span class="caret">▶</span> ${section.group}`;
+    grp.onclick = () => {
+      grp.classList.toggle('open');
+      children.style.display = grp.classList.contains('open') ? 'block' : 'none';
+    };
+    const children = document.createElement('div');
+    children.className = 'tree-children';
+    children.style.display = section.open ? 'block' : 'none';
+    section.children.forEach(child => {
+      const dot = child.status === 'ok' ? 'var(--green)' : child.status === 'warn' ? 'var(--amber)' : 'var(--text2)';
+      const item = document.createElement('div');
+      item.className = 'tree-child';
+      item.innerHTML = `<span class="tree-dot" style="background:${dot}"></span>${child.icon} ${child.name}`;
+      item.onclick = () => {
+        document.querySelectorAll('.tree-child').forEach(c => c.classList.remove('selected'));
+        item.classList.add('selected');
+        showEquipDetail(child.equip || 'ups');
+      };
+      children.appendChild(item);
+    });
+    secDiv.appendChild(grp);
+    secDiv.appendChild(children);
+    panel.appendChild(secDiv);
+  });
+}
+
+function showEquipDetail(equip) {
+  const data = equipData[equip] || equipData.ups;
+  const panel = document.getElementById('equipDetailPanel');
+  const statusColor = data.status === 'ok' ? 'var(--green)' : data.status === 'warn' ? 'var(--amber)' : 'var(--red)';
+  const statusLabel = data.status === 'ok' ? 'NOMINAL' : 'ALERTE ⚠';
+
+  let html = `
+    <div class="equip-header">
+      <div class="equip-icon-big" style="background:rgba(0,212,255,0.1);">${data.icon}</div>
+      <div style="flex:1">
+        <div style="font-size:15px;font-weight:600;">${data.name}</div>
+        <div style="margin-top:6px;display:flex;gap:8px;flex-wrap:wrap;">
+          <span class="equip-badge ${data.status==='ok'?'badge-ok':'badge-warn'}">${statusLabel}</span>
+          <span style="font-size:11px;color:var(--text2);padding:3px 8px;">${data.points.length} points GTB</span>
+        </div>
+      </div>
+    </div>
+    <div style="display:flex;gap:10px;margin-bottom:16px;">
+      <button onclick="showModal('Forcer Marche','Confirmer la mise en marche forcée de ${data.name} ?',()=>showToast('info','Action envoyée','Forcer marche — ${data.name}'))" style="padding:7px 14px;border-radius:6px;border:1px solid rgba(16,185,129,0.4);background:rgba(16,185,129,0.08);color:var(--green);font-family:var(--font);font-size:11px;cursor:pointer;transition:all 0.2s;">▶ Forcer marche</button>
+      <button onclick="showModal('Acquitter','Acquitter toutes les alarmes de ${data.name} ?',()=>showToast('info','Alarmes acquittées','${data.name}'))" style="padding:7px 14px;border-radius:6px;border:1px solid rgba(245,158,11,0.4);background:rgba(245,158,11,0.08);color:var(--amber);font-family:var(--font);font-size:11px;cursor:pointer;transition:all 0.2s;">✓ Acquitter</button>
+      <button onclick="showModal('⛔ ARRÊT URGENCE','ATTENTION : Arrêt d\'urgence de ${data.name}. Cette action coupe l\'alimentation immédiatement.',()=>showToast('critical','Arrêt d\'urgence','${data.name} — EPO activé'))" style="padding:7px 14px;border-radius:6px;border:1px solid rgba(239,68,68,0.4);background:rgba(239,68,68,0.08);color:var(--red);font-family:var(--font);font-size:11px;cursor:pointer;transition:all 0.2s;">⛔ Arrêt urgence</button>
+    </div>
+    <table class="points-table">
+      <thead><tr><th>Type</th><th>Point</th><th>Valeur</th></tr></thead>
+      <tbody>`;
+  data.points.forEach(p => {
+    const tCol = p.type==='DI'?'var(--cyan)':p.type==='DO'?'#a78bfa':p.type==='AI'?'var(--green)':'var(--amber)';
+    html += `<tr>
+      <td><span class="gtb-point-type type-${p.type.toLowerCase()}">${p.type}</span></td>
+      <td style="color:var(--text3);font-size:11px;">${p.name}</td>
+      <td style="color:${tCol};font-family:var(--mono);font-size:12px;font-weight:600;">${p.val}</td>
+    </tr>`;
+  });
+  html += `</tbody></table>`;
+
+  // Heatmap for baies
+  if (equip === 'crac1' || equip === 'baie2') {
+    html += `<div style="margin-top:16px;"><div class="section-label">CARTE THERMIQUE BAIES</div><div class="heatmap-grid" id="heatmapGrid"></div></div>`;
+  }
+
+  panel.innerHTML = html;
+
+  if (equip === 'crac1' || equip === 'baie2') {
+    buildHeatmap();
+  }
+
+  // Animate values
+  setTimeout(() => {
+    document.querySelectorAll('.points-table td:last-child').forEach(td => {
+      const num = parseFloat(td.textContent);
+      if (!isNaN(num)) td.dataset.base = num;
+    });
+  }, 100);
+}
+
+function buildHeatmap() {
+  const grid = document.getElementById('heatmapGrid');
+  if (!grid) return;
+  for (let i=0; i<32; i++) {
+    const temp = 20 + Math.random() * 8;
+    const cell = document.createElement('div');
+    cell.className = 'heatmap-cell';
+    cell.id = 'hm'+i;
+    const col = tempToColor(temp);
+    cell.style.background = col;
+    cell.style.color = '#fff';
+    cell.textContent = temp.toFixed(0);
+    cell.title = `Baie ${i+1} — ${temp.toFixed(1)}°C`;
+    grid.appendChild(cell);
+  }
+}
+
+function tempToColor(t) {
+  if (t < 20) return '#1e3a8a';
+  if (t < 22) return '#0D1526';
+  if (t < 24) return '#065f46';
+  if (t < 26) return '#78350f';
+  return '#7f1d1d';
+}
+
+// ══════════════════════════════════════
+// GAUGE PUE
+// ══════════════════════════════════════
+function drawGauge() {
+  const canvas = document.getElementById('gaugeCanvas');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  const W = 280, H = 170;
+  canvas.width = W; canvas.height = H;
+  const cx = W/2, cy = H - 20, r = 120;
+  ctx.clearRect(0,0,W,H);
+
+  // Background arc
+  function arc(startA, endA, color, lw=22) {
+    ctx.beginPath();
+    ctx.arc(cx, cy, r, startA, endA);
+    ctx.strokeStyle = color;
+    ctx.lineWidth = lw;
+    ctx.lineCap = 'round';
+    ctx.stroke();
+  }
+
+  // Zones
+  const PI = Math.PI;
+  arc(PI, PI*1.33, 'rgba(16,185,129,0.4)'); // green 1.0-1.6
+  arc(PI*1.33, PI*1.67, 'rgba(245,158,11,0.4)'); // amber 1.6-2.0
+  arc(PI*1.67, PI*2, 'rgba(239,68,68,0.4)'); // red 2.0-2.5+
+
+  // Filled up to PUE value
+  const pue = 1.39;
+  const pueAngle = PI + (pue - 1.0) / 1.5 * PI;
+  arc(PI, pueAngle, '#7C3AED', 18);
+
+  // Needle
+  const needleAngle = pueAngle;
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.rotate(needleAngle);
+  ctx.beginPath();
+  ctx.moveTo(-8, 0);
+  ctx.lineTo(0, -r + 10);
+  ctx.lineTo(8, 0);
+  ctx.fillStyle = '#E2E8F0';
+  ctx.fill();
+  ctx.restore();
+
+  // Center circle
+  ctx.beginPath();
+  ctx.arc(cx, cy, 10, 0, PI*2);
+  ctx.fillStyle = '#0D1526';
+  ctx.fill();
+  ctx.strokeStyle = '#E2E8F0';
+  ctx.lineWidth = 2;
+  ctx.stroke();
+
+  // Labels
+  ctx.font = '12px Space Grotesk';
+  ctx.fillStyle = '#64748B';
+  ctx.textAlign = 'center';
+  ctx.fillText('1.0', cx - r - 10, cy + 4);
+  ctx.fillText('2.5', cx + r + 10, cy + 4);
+  ctx.fillText('1.6', cx - 30, cy - r*0.6);
+  ctx.fillText('2.0', cx + 30, cy - r*0.6);
+
+  // PUE value
+  ctx.font = 'bold 28px JetBrains Mono';
+  ctx.fillStyle = '#a78bfa';
+  ctx.fillText('1.39', cx, cy - 40);
+  ctx.font = '11px Space Grotesk';
+  ctx.fillStyle = '#64748B';
+  ctx.fillText('PUE actuel', cx, cy - 20);
+
+  // Oscillation
+  let osc = 0;
+  const animate = () => {
+    osc += 0.02;
+    const oscPue = pue + Math.sin(osc) * 0.005;
+    const oscAngle = PI + (oscPue - 1.0) / 1.5 * PI;
+    ctx.clearRect(0,0,W,H);
+    arc(PI, PI*1.33, 'rgba(16,185,129,0.3)');
+    arc(PI*1.33, PI*1.67, 'rgba(245,158,11,0.3)');
+    arc(PI*1.67, PI*2, 'rgba(239,68,68,0.3)');
+    arc(PI, oscAngle, '#7C3AED', 18);
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(oscAngle);
+    ctx.beginPath();
+    ctx.moveTo(-6, 0);
+    ctx.lineTo(0, -r + 10);
+    ctx.lineTo(6, 0);
+    ctx.fillStyle = '#E2E8F0';
+    ctx.fill();
+    ctx.restore();
+    ctx.beginPath();
+    ctx.arc(cx, cy, 10, 0, PI*2);
+    ctx.fillStyle = '#0D1526';
+    ctx.fill();
+    ctx.strokeStyle = '#E2E8F0';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    ctx.font = '11px Space Grotesk';
+    ctx.fillStyle = '#64748B';
+    ctx.textAlign = 'center';
+    ctx.fillText('1.0', cx - r - 10, cy + 4);
+    ctx.fillText('2.5', cx + r + 10, cy + 4);
+    ctx.font = 'bold 28px JetBrains Mono';
+    ctx.fillStyle = '#a78bfa';
+    ctx.fillText(oscPue.toFixed(2), cx, cy - 40);
+    ctx.font = '11px Space Grotesk';
+    ctx.fillStyle = '#64748B';
+    ctx.fillText('PUE actuel', cx, cy - 20);
+    requestAnimationFrame(animate);
+  };
+  animate();
+}
+
+// ══════════════════════════════════════
+// 7-DAY BAR CHART
+// ══════════════════════════════════════
+function init7dChart() {
+  const ctx = document.getElementById('barChart7d');
+  if (!ctx) return;
+  if (chartInstances.bar7) chartInstances.bar7.destroy();
+  const days = ['Lun','Mar','Mer','Jeu','Ven','Sam','Dim'];
+  chartInstances.bar7 = new Chart(ctx, {
+    type:'bar',
+    data:{
+      labels:days,
+      datasets:[
+        { label:'IT (kWh)', data:[4890,4910,4870,4920,4890,4840,4890], backgroundColor:'rgba(0,212,255,0.6)', borderColor:'#00D4FF', borderWidth:1, borderRadius:4 },
+        { label:'CVC (kWh)', data:[2690,2710,2650,2720,2680,2640,2700], backgroundColor:'rgba(124,58,237,0.6)', borderColor:'#7C3AED', borderWidth:1, borderRadius:4 },
+        { label:'Tertiaire (kWh)', data:[684,690,660,700,690,400,400], backgroundColor:'rgba(16,185,129,0.6)', borderColor:'#10B981', borderWidth:1, borderRadius:4 },
+      ]
+    },
+    options:{
+      responsive:true, maintainAspectRatio:false,
+      plugins:{
+        legend:{ labels:{ color:'#94A3B8', font:{size:11,family:'Space Grotesk'}, boxWidth:14 } },
+        tooltip:{ backgroundColor:'rgba(13,21,38,0.95)', borderColor:'rgba(0,212,255,0.2)', borderWidth:1,
+          titleColor:'#E2E8F0', bodyColor:'#94A3B8' }
+      },
+      scales:{
+        x:{ grid:{ display:false }, ticks:{ color:'#64748B', font:{size:11} }, stacked:false },
+        y:{ grid:{ color:'rgba(255,255,255,0.04)' }, ticks:{ color:'#64748B', font:{size:11} } }
+      }
+    }
+  });
+}
+
+// ══════════════════════════════════════
+// SANKEY
+// ══════════════════════════════════════
+function drawSankey() {
+  const svg = document.getElementById('sankeySvg');
+  if (!svg) return;
+  const nodes = [
+    { id:'enedis', label:'Réseau Enedis', x:30, y:90, w:80, h:50, color:'#334155' },
+    { id:'transfo', label:'Transfo 400kVA', x:160, y:90, w:80, h:50, color:'#1e3a5f' },
+    { id:'tgbt', label:'TGBT', x:290, y:90, w:70, h:50, color:'#1e3a5f' },
+    { id:'ups', label:'UPS 250kVA', x:420, y:30, w:80, h:40, color:'#78350f' },
+    { id:'cvc', label:'CVC 112kW', x:420, y:90, w:80, h:40, color:'#312e81' },
+    { id:'ter', label:'Tertiaire', x:420, y:150, w:80, h:40, color:'#064e3b' },
+    { id:'it', label:'IT 204kW', x:560, y:30, w:80, h:40, color:'#0c4a6e' },
+  ];
+  const links = [
+    { from:'enedis', to:'transfo', flow:344, color:'rgba(0,212,255,0.5)' },
+    { from:'transfo', to:'tgbt', flow:344, color:'rgba(0,212,255,0.5)' },
+    { from:'tgbt', to:'ups', flow:227, color:'rgba(0,212,255,0.6)' },
+    { from:'tgbt', to:'cvc', flow:112, color:'rgba(124,58,237,0.6)' },
+    { from:'tgbt', to:'ter', flow:28.5, color:'rgba(16,185,129,0.6)' },
+    { from:'ups', to:'it', flow:204, color:'rgba(0,212,255,0.7)' },
+  ];
+
+  let svgHtml = '';
+
+  // Draw links as paths
+  links.forEach(l => {
+    const fromNode = nodes.find(n => n.id === l.from);
+    const toNode = nodes.find(n => n.id === l.to);
+    const fromX = fromNode.x + fromNode.w, fromY = fromNode.y + fromNode.h/2;
+    const toX = toNode.x, toY = toNode.y + toNode.h/2;
+    const thickness = Math.max(3, l.flow / 15);
+    const cpX = (fromX + toX) / 2;
+    svgHtml += `<path d="M${fromX},${fromY} C${cpX},${fromY} ${cpX},${toY} ${toX},${toY}" fill="none" stroke="${l.color}" stroke-width="${thickness}" opacity="0.7"/>`;
+    // Animated dots
+    svgHtml += `<circle r="4" fill="${l.color.replace('0.','1.')}">
+      <animateMotion dur="${1.5+Math.random()}s" repeatCount="indefinite">
+        <mpath href="#path_${l.from}_${l.to}"/>
+      </animateMotion>
+    </circle>`;
+  });
+
+  // Draw nodes
+  nodes.forEach(n => {
+    svgHtml += `<rect x="${n.x}" y="${n.y}" width="${n.w}" height="${n.h}" rx="6" fill="${n.color}" stroke="rgba(99,179,237,0.2)" stroke-width="1"/>`;
+    svgHtml += `<text x="${n.x + n.w/2}" y="${n.y + n.h/2 - 4}" text-anchor="middle" fill="#E2E8F0" font-size="10" font-family="Space Grotesk" font-weight="600">${n.label}</text>`;
+    if (n.id !== 'tgbt' && n.id !== 'transfo') {
+      const pw = n.id==='enedis'||n.id==='transfo'?'344':'';
+    }
+  });
+
+  // Power labels on links
+  links.forEach(l => {
+    const fromNode = nodes.find(n => n.id === l.from);
+    const toNode = nodes.find(n => n.id === l.to);
+    const midX = (fromNode.x + fromNode.w + toNode.x) / 2;
+    const midY = (fromNode.y + fromNode.h/2 + toNode.y + toNode.h/2) / 2 - 8;
+    svgHtml += `<text x="${midX}" y="${midY}" text-anchor="middle" fill="rgba(226,232,240,0.6)" font-size="9" font-family="JetBrains Mono">${l.flow} kW</text>`;
+  });
+
+  svg.innerHTML = svgHtml;
+}
+
+// ══════════════════════════════════════
+// CCTV
+// ══════════════════════════════════════
+const camList = [
+  { name:'EXT — Entrée principale', location:'Accès', mpx:'4MP', hasMotion:true },
+  { name:'EXT — Parking N', location:'Périmètre', mpx:'4MP', hasMotion:false },
+  { name:'EXT — Parking S', location:'Périmètre', mpx:'4MP', hasMotion:false },
+  { name:'INT — Hall accueil', location:'RdC', mpx:'2MP', hasMotion:true },
+  { name:'INT — Couloir RdC', location:'RdC', mpx:'2MP', hasMotion:false },
+  { name:'INT — Salle IT 1', location:'RdC IT', mpx:'2MP', hasMotion:false },
+  { name:'INT — Salle IT 2', location:'RdC IT', mpx:'2MP', hasMotion:false },
+  { name:'INT — Local UPS', location:'RdC', mpx:'2MP', hasMotion:false },
+  { name:'INT — Open-space R+1', location:'R+1', mpx:'2MP', hasMotion:true },
+  { name:'INT — Couloir R+1', location:'R+1', mpx:'2MP', hasMotion:false },
+  { name:'INT — Salle Réunion A', location:'R+1', mpx:'2MP', hasMotion:false },
+  { name:'INT — Réfectoire', location:'R+1', mpx:'2MP', hasMotion:false },
+  { name:'EXT — Toiture Chillers', location:'Toiture', mpx:'4MP', hasMotion:false },
+  { name:'INT — Local Batteries', location:'RdC', mpx:'2MP', hasMotion:false },
+];
+
+let cctvTimers = [];
+
+function renderCCTV() {
+  cctvTimers.forEach(t => clearInterval(t));
+  cctvTimers = [];
+  const grid = document.getElementById('cctvGrid');
+  if (!grid) return;
+  grid.innerHTML = '';
+  camList.forEach((cam, i) => {
+    const div = document.createElement('div');
+    div.className = 'cam-card';
+    div.innerHTML = `
+      <canvas class="cam-canvas" id="camC${i}" width="320" height="200"></canvas>
+      <div class="scan-overlay"></div>
+      <div class="cam-overlay">
+        <span class="cam-name">${cam.name}</span>
+        <span class="cam-badge live">LIVE</span>
+      </div>
+      <div class="cam-bottom">
+        <span class="cam-ts" id="camTs${i}">--:--:--</span>
+        <span class="cam-motion" id="camMov${i}">${cam.hasMotion?'◉ MOUVEMENT':''}</span>
+      </div>`;
+    div.onclick = () => openCamModal(i);
+    grid.appendChild(div);
+    drawCamFeed(i, cam);
+    const t = setInterval(() => {
+      document.getElementById('camTs'+i).textContent = new Date().toLocaleTimeString('fr-FR');
+    }, 1000);
+    cctvTimers.push(t);
+  });
+}
+
+function camColor(idx) {
+  const palettes = [
+    ['#1a2a1a','#2a3a2a','#1a3a1a'], // green outdoor
+    ['#1a1a2a','#2a2a3a','#1a2a3a'], // blue indoor
+    ['#2a1a1a','#3a2a1a','#2a2a1a'], // warm indoor
+    ['#1a1a1a','#252525','#2a2a2a'], // dark
+  ];
+  return palettes[idx % palettes.length];
+}
+
+function drawCamFeed(idx, cam) {
+  const canvas = document.getElementById('camC'+idx);
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  const W = 320, H = 200;
+  const cols = camColor(idx);
+
+  function drawFrame() {
+    // Background gradient
+    const grad = ctx.createRadialGradient(W/2, H/2, 10, W/2, H/2, W*0.7);
+    grad.addColorStop(0, cols[1]);
+    grad.addColorStop(1, cols[0]);
+    ctx.fillStyle = grad;
+    ctx.fillRect(0,0,W,H);
+
+    // Grid lines (floor perspective)
+    ctx.strokeStyle = 'rgba(255,255,255,0.04)';
+    ctx.lineWidth = 0.5;
+    for(let x=0;x<W;x+=30){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(W/2+x*0.3,H);ctx.stroke();}
+    for(let y=0;y<H;y+=20){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke();}
+
+    // Some blobs / objects
+    const t = Date.now()/1000;
+    if (idx < 3) {
+      // Outdoor: draw a car-like shape
+      ctx.fillStyle = 'rgba(100,130,160,0.3)';
+      ctx.fillRect(40 + Math.sin(t*0.1)*5, 100, 80, 40);
+      ctx.fillStyle = 'rgba(60,90,120,0.2)';
+      ctx.fillRect(160, 110, 60, 30);
+    } else {
+      // Indoor: equipment shapes
+      for(let r=0;r<3;r++){
+        ctx.fillStyle = `rgba(0,212,255,${0.05+r*0.02})`;
+        ctx.fillRect(20+r*80, 60, 60, 90);
+        // LED strip on equipment
+        for(let l=0;l<4;l++){
+          const on = Math.sin(t*2 + r + l) > 0;
+          ctx.fillStyle = on ? 'rgba(0,212,255,0.9)' : 'rgba(0,50,70,0.5)';
+          ctx.fillRect(25+r*80+l*12, 140, 8, 4);
+        }
+      }
+    }
+
+    if (cam.hasMotion && Math.sin(t*0.5) > 0.3) {
+      // Motion box
+      ctx.strokeStyle = 'rgba(245,158,11,0.8)';
+      ctx.lineWidth = 1.5;
+      const mx = 80 + Math.sin(t*0.3)*20, my = 60 + Math.cos(t*0.2)*15;
+      ctx.strokeRect(mx, my, 50, 60);
+      ctx.fillStyle = 'rgba(245,158,11,0.6)';
+      ctx.font = '9px JetBrains Mono';
+      ctx.fillText('DÉTECTION', mx, my-3);
+    }
+
+    // Noise texture overlay
+    const img = ctx.createImageData(W, H);
+    for(let i=0;i<img.data.length;i+=4){
+      const n = (Math.random()-0.5)*12;
+      img.data[i] = n; img.data[i+1] = n; img.data[i+2] = n; img.data[i+3] = 6;
+    }
+    ctx.putImageData(img, 0, 0);
+  }
+
+  let animId;
+  function loop(){animId=requestAnimationFrame(loop);drawFrame();}
+  loop();
+  canvas._stopAnim = ()=>cancelAnimationFrame(animId);
+}
+
+function openCamModal(idx) {
+  const cam = camList[idx];
+  document.getElementById('camModalTitle').textContent = `📷 ${cam.name} — ${cam.mpx} · ${cam.location}`;
+  document.getElementById('camModalInfo').innerHTML = `
+    <span>Résolution: ${cam.mpx}</span>
+    <span>Zone: ${cam.location}</span>
+    <span>Mouvement: ${cam.hasMotion?'<span style="color:var(--amber)">ACTIF</span>':'NON'}</span>
+    <span style="font-family:var(--mono);" id="camModalTs">${new Date().toLocaleTimeString('fr-FR')}</span>`;
+  document.getElementById('camModal').classList.add('open');
+  const mc = document.getElementById('camModalCanvas');
+  mc.width = 800; mc.height = 500;
+  const ctx = mc.getContext('2d');
+  const cols = camColor(idx);
+  function drawBig() {
+    const W=800,H=500,t=Date.now()/1000;
+    const grad = ctx.createRadialGradient(W/2,H/2,20,W/2,H/2,W*0.7);
+    grad.addColorStop(0,cols[1]); grad.addColorStop(1,cols[0]);
+    ctx.fillStyle=grad; ctx.fillRect(0,0,W,H);
+    ctx.strokeStyle='rgba(255,255,255,0.03)'; ctx.lineWidth=0.5;
+    for(let x=0;x<W;x+=40){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke();}
+    for(let y=0;y<H;y+=30){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke();}
+    // Timestamp
+    ctx.font='bold 14px JetBrains Mono'; ctx.fillStyle='rgba(0,212,255,0.9)';
+    ctx.fillText(new Date().toLocaleTimeString('fr-FR'), 20, H-20);
+    ctx.fillText(cam.name, 20, H-40);
+    if(cam.hasMotion && Math.sin(t)>0.2){
+      ctx.strokeStyle='rgba(245,158,11,0.9)'; ctx.lineWidth=2;
+      ctx.strokeRect(200,150,120,180);
+      ctx.font='11px JetBrains Mono'; ctx.fillStyle='rgba(245,158,11,0.9)';
+      ctx.fillText('MOUVEMENT DÉTECTÉ',200,145);
+    }
+    requestAnimationFrame(drawBig);
+  }
+  drawBig();
+}
+
+function closeCamModal() {
+  document.getElementById('camModal').classList.remove('open');
+}
+
+// ══════════════════════════════════════
+// COMMUNICATIONS FORMS
+// ══════════════════════════════════════
+function submitForm(spId, chkId, txtId, successMsg) {
+  const spinner = document.getElementById(spId);
+  const chk = document.getElementById(chkId);
+  const txt = document.getElementById(txtId);
+  spinner.style.display = 'block'; txt.style.display = 'none';
+  setTimeout(() => {
+    spinner.style.display = 'none';
+    chk.style.display = 'block';
+    txt.style.display = 'none';
+    showToast('info', '✓ Envoyé', successMsg);
+    addHistoryEntry(successMsg);
+    setTimeout(() => { chk.style.display = 'none'; txt.style.display = 'block'; }, 2000);
+  }, 1500);
+}
+
+function submitIncident(btn) { submitForm('sp1','chk1','submitTxt1','Signalement transmis à M. Rodrigues — '+new Date().toLocaleTimeString('fr-FR')); }
+function submitMaint(btn) { submitForm('sp2','chk2','submitTxt2','Ordre de maintenance créé — '+new Date().toLocaleTimeString('fr-FR')); }
+
+const historyData = [
+  { icon:'📧', title:'Test hebdomadaire GE — Rapport envoyé', ts:'Mar 23, 09:00' },
+  { icon:'🔧', title:'Maintenance filtres CTA planifiée au 28/03', ts:'Mar 22, 14:30' },
+  { icon:'⚠', title:'Signalement UPS 80% — Transmis équipe CFO', ts:'Mar 21, 11:15' },
+  { icon:'✓', title:'Vérification détecteurs SSI — OK', ts:'Mar 18, 08:00' },
+];
+
+function addHistoryEntry(msg) {
+  historyData.unshift({ icon:'📤', title:msg, ts:'Maintenant' });
+  renderHistory();
+}
+
+function renderHistory() {
+  const tl = document.getElementById('historyTimeline');
+  if (!tl) return;
+  tl.innerHTML = '';
+  historyData.forEach(h => {
+    tl.innerHTML += `<div class="timeline-item">
+      <div class="timeline-dot">${h.icon}</div>
+      <div class="timeline-content">
+        <div class="timeline-title">${h.title}</div>
+        <div class="timeline-ts">${h.ts}</div>
+      </div>
+    </div>`;
+  });
+}
+
+// ══════════════════════════════════════
+// REALTIME SIMULATION
+// ══════════════════════════════════════
+function startSimulation() {
+  // Update KPI values every 3s
+  setInterval(() => {
+    if (activeTab !== 0) return;
+    const kpiT1 = document.getElementById('kpiT1Val');
+    const kpiT2 = document.getElementById('kpiT2Val');
+    const kpiPUE = document.getElementById('kpiPUEVal');
+    if (kpiT1) kpiT1.textContent = (22.4 + (Math.random()-0.5)*0.4).toFixed(1);
+    if (kpiT2) kpiT2.textContent = (23.1 + (Math.random()-0.5)*0.4).toFixed(1);
+    if (kpiPUE) kpiPUE.textContent = (1.39 + (Math.random()-0.5)*0.02).toFixed(2);
+    // Update temp chart
+    if (chartInstances.temp) {
+      chartInstances.temp.data.datasets.forEach(ds => {
+        const last = ds.data[ds.data.length-1];
+        ds.data.push(+(last + (Math.random()-0.5)*0.3).toFixed(1));
+        if (ds.data.length > 30) ds.data.shift();
+      });
+      chartInstances.temp.update('none');
+    }
+  }, 3000);
+
+  // Random toast every 45s
+  const toastPool = [
+    ['warning','⚠ Alerte filtre','CTA F7 — ΔP = 185 Pa (seuil 200 Pa)'],
+    ['info','ℹ Free-cooling','T_ext = 8.9°C — Mode free-cooling actif'],
+    ['info','ℹ GE','SDMO J450K — ATS test OK'],
+    ['critical','🚨 UPS surcharge','Eaton 9PX — Charge 83%'],
+    ['info','ℹ Compteurs','Reset journalier M-Bus exécuté'],
+  ];
+  setInterval(() => {
+    const t = toastPool[Math.floor(Math.random()*toastPool.length)];
+    showToast(t[0], t[1], t[2]);
+    addAlarmEntry(t[0], t[1], t[2]);
+  }, 45000);
+
+  // Update heatmap every 2s
+  setInterval(() => {
+    for(let i=0;i<32;i++){
+      const cell = document.getElementById('hm'+i);
+      if(cell){
+        const t = 20 + Math.random()*8;
+        cell.style.background = tempToColor(t);
+        cell.textContent = t.toFixed(0);
+      }
+    }
+  }, 2000);
+}
+
+function addAlarmEntry(level, title, desc) {
+  alarmData.unshift({ level, desc:`${title} — ${desc}`, equip:'GTB', time:'Maintenant' });
+  if (alarmData.length > 15) alarmData.pop();
+  renderAlarmTimeline();
+}
+
+// ══════════════════════════════════════
+// INIT
+// ══════════════════════════════════════
+window.addEventListener('load', () => {
+  renderKPIs();
+  setTimeout(initTempChart, 200);
+  setTimeout(initDonutChart, 300);
+  setTimeout(renderAlarmTimeline, 100);
+  setTimeout(renderFullAlarms, 100);
+  setTimeout(renderTree, 100);
+  setTimeout(renderHistory, 100);
+  setTimeout(() => buildScene('rdc'), 100);
+  setTimeout(init7dChart, 100);
+  startSimulation();
+
+  // Set default date for maintenance
+  const md = document.getElementById('maintDate');
+  if (md) { const d = new Date(); d.setDate(d.getDate()+7); md.valueAsDate = d; }
+});
+
+// CSS animation for fans (inline)
+const style = document.createElement('style');
+style.textContent = '@keyframes fanSpin { from{transform:rotate(0deg)} to{transform:rotate(360deg)} }';
+document.head.appendChild(style);
+</script>
+</body>
+</html>
